@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCREE LABYRINTH</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#02010a;overflow:hidden;font-family:monospace;color:rgba(185,148,62,0.7)}
+canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
+#wm{position:absolute;top:18px;left:22px;font-size:8px;letter-spacing:0.38em;color:rgba(172,132,50,0.22);text-transform:uppercase;pointer-events:none;z-index:10}
+#status{position:absolute;top:18px;right:22px;z-index:10;font-size:8px;letter-spacing:0.14em;color:rgba(150,114,44,0.25);text-transform:uppercase;pointer-events:none;text-align:right;line-height:1.9}
+#ui{position:absolute;bottom:0;left:0;right:0;padding:18px 24px 22px;background:linear-gradient(transparent,rgba(2,1,8,0.97) 35%);display:flex;align-items:flex-end;pointer-events:none;z-index:10}
+#params{display:flex;gap:14px;align-items:flex-end;pointer-events:all;padding-bottom:2px;flex:1;overflow-x:auto}
+.ctrl{display:flex;flex-direction:column;gap:7px;align-items:center;min-width:68px}
+.ctrl label{font-size:9px;letter-spacing:0.16em;color:rgba(172,132,50,0.45);text-transform:uppercase}
+.ctrl input[type=range]{-webkit-appearance:none;width:68px;height:2px;background:rgba(155,116,40,0.18);border-radius:1px;outline:none;cursor:pointer}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.88);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.3)}
+.ctrl .val{font-size:10px;color:rgba(198,155,65,0.52)}
+#controls{padding-left:28px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:all;flex-shrink:0}
+#ctrl-row{display:flex;gap:8px;align-items:center}
+#preset-row{display:flex;gap:6px;align-items:center}
+.btn{font:400 8.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(172,132,50,0.48);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:6px 12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.btn:hover{color:rgba(210,164,54,0.9);border-color:rgba(210,164,54,0.42)}
+.btn.active{color:rgba(210,164,54,0.88);border-color:rgba(210,164,54,0.45);background:rgba(210,164,54,0.07)}
+.btn.rec{color:rgba(200,60,40,0.55);border-color:rgba(200,60,40,0.22)}
+.btn.rec.active{color:rgba(220,80,50,0.9);border-color:rgba(220,80,50,0.45);background:rgba(220,80,50,0.09)}
+.btn.sml{font-size:7.5px;padding:4px 9px}
+#preset-label{font-size:7.5px;letter-spacing:0.12em;color:rgba(150,114,44,0.35);text-transform:uppercase}
+select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3,2,10,0.9);color:rgba(190,152,60,0.7);border:0.5px solid rgba(160,118,42,0.22);border-radius:3px;padding:4px 8px;cursor:pointer;text-transform:uppercase}
+#rec-indicator{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:0.18em;color:rgba(220,60,40,0.8);text-transform:uppercase;display:none;animation:rp 1s ease-in-out infinite;z-index:20}
+@keyframes rp{0%,100%{opacity:0.4}50%{opacity:1}}
+#audio-prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:all;z-index:30}
+#audio-prompt p{font-size:9.5px;letter-spacing:0.18em;color:rgba(172,132,50,0.38);text-transform:uppercase;margin-bottom:16px;line-height:2}
+.big-btn{font:400 8.5px monospace;letter-spacing:0.2em;text-transform:uppercase;color:rgba(210,164,54,0.62);background:none;border:0.5px solid rgba(210,164,54,0.22);border-radius:4px;padding:10px 24px;cursor:pointer;display:block;width:100%;margin-bottom:8px;transition:all 0.2s}
+.big-btn:hover{color:rgba(210,164,54,1);border-color:rgba(210,164,54,0.52);background:rgba(210,164,54,0.05)}
+#sens-wide{display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:all;flex:1;min-width:120px}
+#sens-wide label{font-size:9px;letter-spacing:0.16em;color:rgba(172,132,50,0.45);text-transform:uppercase}
+#s-gain-big{-webkit-appearance:none;width:100%;height:2px;background:rgba(155,116,40,0.18);border-radius:1px;outline:none;cursor:pointer}
+#s-gain-big::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.88);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.3)}
+#sens-wide .val{font-size:10px;color:rgba(198,155,65,0.52)}
+#err{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#c84;font-size:10px;line-height:1.8;max-width:540px;display:none;background:rgba(0,0,0,0.94);padding:20px;border:0.5px solid rgba(180,120,40,0.25);white-space:pre-wrap;z-index:100}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="wm">scree labyrinth</div>
+<div id="status">no audio</div>
+<div id="rec-indicator">● recording</div>
+
+<div id="audio-prompt" style="display:none">
+  <p>scree labyrinth</p>
+  <button class="big-btn" id="btn-mic">microphone input</button>
+  <button class="big-btn" id="btn-file">load audio file</button>
+  <input type="file" id="file-input" accept="audio/*" style="display:none">
+  <p style="margin-top:12px;font-size:7.5px;opacity:0.38">or proceed without audio</p>
+  <button class="big-btn" id="btn-skip" style="font-size:7.5px;opacity:0.32">continue</button>
+</div>
+
+<div id="ui">
+  <div id="params">
+    <div class="ctrl"><label>Risk</label>
+      <input type="range" id="s-risk" min="0" max="1" step="0.01" value="0.1">
+      <span class="val" id="v-risk">0.10</span></div>
+    <div class="ctrl"><label>Waggle</label>
+      <input type="range" id="s-waggle" min="0" max="1" step="0.01" value="0.2">
+      <span class="val" id="v-waggle">0.20</span></div>
+    <div class="ctrl"><label>Density</label>
+      <input type="range" id="s-density" min="0" max="1" step="0.01" value="0.85">
+      <span class="val" id="v-density">0.85</span></div>
+    <div class="ctrl"><label>Presence</label>
+      <input type="range" id="s-presence" min="0" max="1" step="0.01" value="0.65">
+      <span class="val" id="v-presence">0.65</span></div>
+    <div class="ctrl"><label>Smoke</label>
+      <input type="range" id="s-smoke" min="0" max="1" step="0.01" value="0.0">
+      <span class="val" id="v-smoke">0.00</span></div>
+    <div class="ctrl"><label>Queen Hz</label>
+      <input type="range" id="s-queen" min="0" max="1" step="0.01" value="0.3">
+      <span class="val" id="v-queen">0.30</span></div>
+    <div class="ctrl"><label>Trails</label>
+      <input type="range" id="s-trail" min="0" max="1" step="0.01" value="0">
+      <span class="val" id="v-trail">0.00</span></div>
+    <div class="ctrl"><label>Echo</label>
+      <input type="range" id="s-echo" min="0" max="1" step="0.01" value="0">
+      <span class="val" id="v-echo">0.00</span></div>
+    <div id="sens-wide">
+      <label>Sens</label>
+      <input type="range" id="s-gain-big" min="0.2" max="20" step="0.1" value="1.5">
+      <span class="val" id="v-gain">1.5x</span>
+    </div>
+  </div>
+  <div id="controls">
+    <div id="preset-row">
+      <span id="preset-label">preset</span>
+      <select class="preset-sel" id="preset-sel">
+        <option value="">— select —</option>
+      </select>
+      <button class="btn sml" id="btn-preset-load">load</button>
+      <button class="btn sml" id="btn-preset-save">save</button>
+      <button class="btn sml" id="btn-preset-del">del</button>
+    </div>
+    <div id="ctrl-row">
+      <button class="btn sml" id="btn-audio-switch">audio src</button>
+      <button class="btn active" id="btn-auto">auto cam</button>
+      <button class="btn" id="btn-manual">manual</button>
+      <button class="btn rec" id="btn-rec">record</button>
+    </div>
+  </div>
+</div>
+<!-- Audio switch panel — shown on demand -->
+<div id="audio-switch" style="display:none;position:absolute;bottom:110px;right:24px;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.25);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:200px">
+  <div style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.45);text-transform:uppercase;margin-bottom:10px;font-family:monospace">audio source</div>
+  <button class="big-btn" id="asw-mic" style="font-size:8px;padding:8px 16px">microphone</button>
+  <button class="big-btn" id="asw-file" style="font-size:8px;padding:8px 16px">load audio file</button>
+  <input type="file" id="asw-file-input" accept="audio/*" style="display:none">
+  <button id="asw-close" style="position:absolute;top:6px;right:8px;background:none;border:none;color:rgba(150,114,44,0.38);cursor:pointer;font:400 11px monospace">✕</button>
+</div>
+<!-- Preset media restore reminder -->
+<div id="preset-media-panel" style="display:none;position:absolute;bottom:160px;right:24px;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.25);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:220px;max-width:300px">
+  <div style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:8px;font-family:monospace">media from this preset</div>
+  <div style="font-size:7.5px;color:rgba(150,114,44,0.4);margin-bottom:10px;font-family:monospace;line-height:1.6">these files were assigned — click cells to reload</div>
+  <div id="preset-media-list"></div>
+  <button id="preset-media-close" style="margin-top:10px;font:400 7.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(172,132,50,0.45);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:4px 10px;cursor:pointer">dismiss</button>
+</div>
+<div id="err"></div>
+
+<script>
+function fatal(m){const e=document.getElementById('err');e.style.display='block';e.textContent=m;console.error(m);}
+window.onerror=(m,_,l,c,err)=>fatal('L'+l+':'+c+' '+m+'\n'+(err&&err.stack||''));
+try{
+
+// ─── COLONY PARAMETERS ───────────────────────────────────────────────────────
+const P={risk:0.1,waggle:0.2,density:0.85,presence:0.65,smoke:0.0,queen:0.3};
+let inputGain=1.5;
+let trailAmount=0.0;
+let echoAmount=0.0;
+['risk','waggle','density','presence','smoke','queen'].forEach(k=>{
+  const sl=document.getElementById('s-'+k);
+  sl.addEventListener('input',()=>{P[k]=parseFloat(sl.value);document.getElementById('v-'+k).textContent=P[k].toFixed(2);});
+});
+document.getElementById('s-gain-big').addEventListener('input',function(){
+  inputGain=parseFloat(this.value);
+  document.getElementById('v-gain').textContent=inputGain.toFixed(1)+'x';
+});
+document.getElementById('s-trail').addEventListener('input',function(){
+  trailAmount=parseFloat(this.value);
+  document.getElementById('v-trail').textContent=trailAmount.toFixed(2);
+});
+document.getElementById('s-echo').addEventListener('input',function(){
+  echoAmount=parseFloat(this.value);
+  document.getElementById('v-echo').textContent=echoAmount.toFixed(2);
+});
+
+// ─── OSC RECEIVER (via WebSocket bridge) ─────────────────────────────────────
+// Connects to brood_bridge.js on ws://localhost:8080
+// Maps /scree/swarm/* messages onto colony parameters
+let oscWs = null;
+let oscConnected = false;
+
+function oscConnect() {
+  try {
+    oscWs = new WebSocket('ws://localhost:8080');
+    oscWs.onopen = () => {
+      oscConnected = true;
+      document.getElementById('status').textContent = 'osc connected';
+      console.log('[brood] OSC bridge connected');
+    };
+    oscWs.onclose = () => {
+      oscConnected = false;
+      oscWs = null;
+      // Retry after 3s — SWARM may not be running yet
+      setTimeout(oscConnect, 3000);
+    };
+    oscWs.onerror = () => {
+      // Silent — onclose will fire and retry
+    };
+    oscWs.onmessage = e => {
+      let msg;
+      try { msg = JSON.parse(e.data); } catch { return; }
+      const addr = msg.address;
+      const val  = typeof msg.value === 'number' ? msg.value : null;
+      if (val === null) return;
+
+      // Helper: only update if OSC value differs meaningfully from current —
+      // prevents continuous 0.0 floods from overriding manual slider positions
+      const changed = (current, incoming) => Math.abs(incoming - current) > 0.005;
+
+      if (addr === '/scree/swarm/intensity') {
+        if (!changed(P.risk, val)) return;
+        P.risk = Math.max(0, Math.min(1, val));
+        document.getElementById('s-risk').value = P.risk;
+        document.getElementById('v-risk').textContent = P.risk.toFixed(2);
+
+      } else if (addr === '/scree/swarm/nectar') {
+        // Stored separately — render loop combines with food to drive presence
+        oscNectar = Math.min(1, Math.pow(Math.max(0, val) * inputGain, 0.4));
+
+      } else if (addr === '/scree/swarm/food') {
+        // Food sets the presence ceiling — high food = bright colony at rest
+        oscFood = Math.max(0, Math.min(1, val));
+
+      } else if (addr === '/scree/swarm/waggle') {
+        if (!changed(P.waggle, val)) return;
+        P.waggle = Math.max(0, Math.min(1, val));
+        document.getElementById('s-waggle').value = P.waggle;
+        document.getElementById('v-waggle').textContent = P.waggle.toFixed(2);
+
+      } else if (addr === '/scree/swarm/density') {
+        if (!changed(P.density, val)) return;
+        P.density = Math.max(0, Math.min(1, val));
+        document.getElementById('s-density').value = P.density;
+        document.getElementById('v-density').textContent = P.density.toFixed(2);
+
+      } else if (addr === '/scree/swarm/queens') {
+        if (!changed(P.queen, val)) return;
+        P.queen = Math.max(0, Math.min(1, val));
+        document.getElementById('s-queen').value = P.queen;
+        document.getElementById('v-queen').textContent = P.queen.toFixed(2);
+
+      } else if (addr === '/scree/swarm/smoke') {
+        if (!changed(P.smoke, val)) return;
+        P.smoke = Math.max(0, Math.min(1, val));
+        document.getElementById('s-smoke').value = P.smoke;
+        document.getElementById('v-smoke').textContent = P.smoke.toFixed(2);
+
+      } else if (addr.startsWith('/scree/cell/') && addr.endsWith('/rms')) {
+        // /scree/cell/N/rms → inject into matching BROOD cell energy
+        // SWARM has 49 cells, BROOD has 153 — map by cluster
+        const parts = addr.split('/');
+        const swarmIdx = parseInt(parts[3], 10);
+        if (!isNaN(swarmIdx)) {
+          // Power curve: boost low RMS values so quiet SWARM patches
+          // still drive BROOD visibly — exponent <1 lifts the floor dramatically
+          const boosted = Math.min(1, Math.pow(Math.max(0, val) * inputGain, 0.4));
+          // Use ceil so all 153 cells get covered, not just 147
+          const bandSize = Math.ceil(CELLS.length / 49);
+          const base = swarmIdx * Math.floor(CELLS.length / 49);
+          for (let k = 0; k < bandSize && base + k < CELLS.length; k++) {
+            const idx = base + k;
+            oscCellEnergy[idx] = boosted;
+            // Transient detection: same logic as processAudio()
+            const delta = boosted - oscCellPrev[idx];
+            const THRESH = 0.10;
+            if (delta > THRESH) {
+              oscCellTransient[idx] = Math.min(1, (delta - THRESH) * 5.0);
+            }
+            oscCellPrev[idx] = boosted;
+          }
+        }
+      } else if (addr.startsWith('/scree/cell/') && addr.includes('/osc/')) {
+        // /scree/cell/N/osc/freq|shape|amp|phase|pw|enabled
+        const parts = addr.split('/');
+        const ci = parseInt(parts[3], 10);
+        if (!isNaN(ci) && ci >= 0 && ci < cellOsc.length) {
+          const sub = parts[5];
+          const o = cellOsc[ci];
+          if      (sub === 'enabled') o.active  = val >= 0.5;
+          else if (sub === 'freq')    o.freq    = Math.max(0.01, Math.min(20, val));
+          else if (sub === 'amp')     o.amp     = Math.max(0, Math.min(1, val));
+          else if (sub === 'phase')   o.phase   = ((val % 360) + 360) % 360;
+          else if (sub === 'pw')      o.pw      = Math.max(0.01, Math.min(0.99, val));
+          else if (sub === 'shape') {
+            // Shape arrives as int: 0=sine 1=square 2=saw 3=tri 4=pulse
+            const shapes=['sine','square','saw','tri','pulse'];
+            o.shape = shapes[Math.round(val)] || 'sine';
+          }
+          // Sync overlay if this cell is currently open
+          if (activeCell === ci) syncOscOverlay(ci);
+        }
+
+      } else if (addr.startsWith('/scree/cell/') && addr.includes('/granular/')) {
+        // /scree/cell/N/granular/size|density|scatter|speed|enabled
+        const parts = addr.split('/');
+        const ci = parseInt(parts[3], 10);
+        if (!isNaN(ci) && ci >= 0 && ci < cellMedia.length) {
+          const sub = parts[5];
+          const m = cellMedia[ci];
+          if      (sub === 'enabled')  m.granular     = val >= 0.5;
+          else if (sub === 'size')     m.grainSize    = Math.max(0, Math.min(1, val));
+          else if (sub === 'density')  m.grainDensity = Math.max(0, Math.min(1, val));
+          else if (sub === 'scatter')  m.grainScatter = Math.max(0, Math.min(1, val));
+          else if (sub === 'speed')    m.grainSpeed   = Math.max(0, Math.min(1, val));
+        }
+      }
+    };
+  } catch(err) {
+    // WebSocket not available or bridge not running — retry silently
+    setTimeout(oscConnect, 3000);
+  }
+}
+
+// oscCellEnergy and oscConnect() call deferred until after CELLS is built — see below
+
+// ─── PRESET SYSTEM ────────────────────────────────────────────────────────────
+const PRESET_KEY='scree_labyrinth_presets';
+const paramKeys=['risk','waggle','density','presence','smoke','queen'];
+
+function getParamSnapshot(){
+  const snap={gain:inputGain,trail:trailAmount,echo:echoAmount};
+  paramKeys.forEach(k=>snap[k]=P[k]);
+  // Store cell media filenames so user knows what to reload
+  snap.cellFiles={};
+  cellMedia.forEach((m,i)=>{
+    if(!m.loaded) return;
+    const fname = m.video
+      ? (m.video._filename||'video '+i)
+      : m.image
+      ? (m.image._filename||'image '+i)
+      : null;
+    if(fname) snap.cellFiles[i]=fname;
+  });
+  snap.hasCellFiles=Object.keys(snap.cellFiles).length>0;
+  // Save audio source info
+  snap.audioSource=audioSourceInfo;
+  return snap;
+}
+
+function applyParamSnapshot(snap){
+  paramKeys.forEach(k=>{
+    if(snap[k]===undefined)return;
+    P[k]=snap[k];
+    const sl=document.getElementById('s-'+k);
+    if(sl){sl.value=snap[k];document.getElementById('v-'+k).textContent=snap[k].toFixed(2);}
+  });
+  if(snap.gain!==undefined){
+    inputGain=snap.gain;
+    document.getElementById('s-gain-big').value=Math.min(20,snap.gain);
+    document.getElementById('v-gain').textContent=snap.gain.toFixed(1)+'x';
+  }
+  if(snap.trail!==undefined){
+    trailAmount=snap.trail;
+    document.getElementById('s-trail').value=snap.trail;
+    document.getElementById('v-trail').textContent=snap.trail.toFixed(2);
+  }
+  if(snap.echo!==undefined){
+    echoAmount=snap.echo;
+    document.getElementById('s-echo').value=snap.echo;
+    document.getElementById('v-echo').textContent=snap.echo.toFixed(2);
+  }
+}
+
+function loadPresets(){
+  try{return JSON.parse(localStorage.getItem(PRESET_KEY)||'{}');}catch{return {};}
+}
+function savePresets(presets){
+  try{localStorage.setItem(PRESET_KEY,JSON.stringify(presets));}catch(e){console.warn('Preset save failed:',e);}
+}
+
+function refreshPresetUI(){
+  const presets=loadPresets();
+  const sel=document.getElementById('preset-sel');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— load —</option>';
+  Object.keys(presets).sort().forEach(name=>{
+    const opt=document.createElement('option');
+    opt.value=name;opt.textContent=name;
+    sel.appendChild(opt);
+  });
+  if(cur&&presets[cur]) sel.value=cur;
+}
+
+// Load button — apply params + show media restore info if preset had files
+document.getElementById('btn-preset-load').addEventListener('click',()=>{
+  const sel=document.getElementById('preset-sel');
+  const presets=loadPresets();
+  if(!sel.value||!presets[sel.value]) return;
+  const snap=presets[sel.value];
+  applyParamSnapshot(snap);
+  const btn=document.getElementById('btn-preset-load');
+  btn.textContent='✓';setTimeout(()=>btn.textContent='load',900);
+
+  // Auto-reconnect mic if preset used mic input
+  if(snap.audioSource&&snap.audioSource.type==='mic'){
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})
+      .then(stream=>initAudioSwitch({stream,label:'microphone'}))
+      .catch(()=>{}); // silent fail — user can reconnect manually
+  }
+
+  // Show media restore reminder if preset had video/image or file audio assignments
+  const hasFileAudio=snap.audioSource&&snap.audioSource.type==='file';
+  const hasMediaCells=snap.hasCellFiles&&Object.keys(snap.cellFiles||{}).length>0;
+  if(hasMediaCells||hasFileAudio){
+    const panel=document.getElementById('preset-media-panel');
+    const list=document.getElementById('preset-media-list');
+    list.innerHTML='';
+    // Audio file reminder
+    if(hasFileAudio){
+      const row=document.createElement('div');
+      row.style.cssText='font-size:8px;color:rgba(172,132,50,0.65);margin-bottom:6px;font-family:monospace;border-bottom:0.5px solid rgba(150,114,44,0.15);padding-bottom:6px';
+      row.textContent='audio → '+snap.audioSource.label;
+      list.appendChild(row);
+    }
+    // Cell media reminders
+    Object.entries(snap.cellFiles||{}).forEach(([ci,fname])=>{
+      const row=document.createElement('div');
+      row.style.cssText='font-size:8px;color:rgba(172,132,50,0.52);margin-bottom:4px;font-family:monospace';
+      row.textContent='cell '+ci+' → '+fname;
+      list.appendChild(row);
+    });
+    panel.style.display='block';
+  }
+});
+
+document.getElementById('btn-preset-save').addEventListener('click',()=>{
+  const name=prompt('Preset name:','preset 1');
+  if(!name||!name.trim())return;
+  const presets=loadPresets();
+  presets[name.trim()]=getParamSnapshot();
+  savePresets(presets);
+  refreshPresetUI();
+  document.getElementById('preset-sel').value=name.trim();
+});
+
+document.getElementById('btn-preset-del').addEventListener('click',()=>{
+  const sel=document.getElementById('preset-sel');
+  if(!sel.value)return;
+  if(!confirm('Delete preset "'+sel.value+'"?'))return;
+  const presets=loadPresets();
+  delete presets[sel.value];
+  savePresets(presets);
+  refreshPresetUI();
+});
+
+refreshPresetUI();
+
+document.getElementById('preset-media-close').addEventListener('click',()=>{
+  document.getElementById('preset-media-panel').style.display='none';
+});
+
+// ─── AUDIO SWITCH ─────────────────────────────────────────────────────────────
+// Allows changing audio source at any time without reloading
+let audioCtxRef=null; // track current AudioContext for cleanup
+
+function initAudioSwitch(source){
+  // Close existing context if any
+  if(audioCtxRef&&audioCtxRef.state!=='closed'){
+    audioCtxRef.close().catch(()=>{});
+  }
+  // Reset analyser so processAudio skips until new one is ready
+  analyser=null;fftData=null;
+  // Small delay to let context close
+  setTimeout(()=>{
+    const ctx=new AudioContext();
+    audioCtxRef=ctx;
+    analyser=ctx.createAnalyser();
+    analyser.fftSize=512;
+    analyser.smoothingTimeConstant=0.55;
+    fftData=new Uint8Array(analyser.frequencyBinCount);
+    if(source.stream){
+      ctx.createMediaStreamSource(source.stream).connect(analyser);
+      // Connect to destination via zero-gain node so context stays active
+      // without routing mic audio to speakers
+      const silencer=ctx.createGain();
+      silencer.gain.value=0;
+      analyser.connect(silencer);
+      silencer.connect(ctx.destination);
+      audioSourceInfo={type:'mic',label:'microphone'};
+    } else {
+      const s=ctx.createBufferSource();s.buffer=source.buf;s.loop=true;s.start(0);
+      s.connect(analyser);analyser.connect(ctx.destination);
+      audioSourceInfo={type:'file',label:source.label||'audio file'};
+    }
+    document.getElementById('status').textContent=audioSourceInfo.label;
+    document.getElementById('audio-switch').style.display='none';
+  },80);
+}
+
+const audioSwitch=document.getElementById('audio-switch');
+document.getElementById('btn-audio-switch').addEventListener('click',()=>{
+  audioSwitch.style.display=audioSwitch.style.display==='none'?'block':'none';
+});
+document.getElementById('asw-close').addEventListener('click',()=>{
+  audioSwitch.style.display='none';
+});
+document.getElementById('asw-mic').addEventListener('click',async()=>{
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    initAudioSwitch({stream,label:'microphone'});
+  }catch(e){fatal('Mic: '+e.message);}
+});
+document.getElementById('asw-file').addEventListener('click',()=>
+  document.getElementById('asw-file-input').click()
+);
+document.getElementById('asw-file-input').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const ab=await f.arrayBuffer();
+  const ctx2=new AudioContext();
+  const buf=await ctx2.decodeAudioData(ab);
+  // Need a fresh context — decodeAudioData consumed this one
+  initAudioSwitch({buf,label:f.name.slice(0,22)});
+  e.target.value='';
+});
+
+// ─── GL ──────────────────────────────────────────────────────────────────────
+const canvas=document.getElementById('c');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false,depth:true,preserveDrawingBuffer:true});
+if(!gl){fatal('WebGL unavailable');throw 0;}
+let W,H;
+function resize(){
+  W=canvas.width=canvas.clientWidth*devicePixelRatio;
+  H=canvas.height=canvas.clientHeight*devicePixelRatio;
+  gl.viewport(0,0,W,H);
+}
+resize();
+window.addEventListener('resize',resize);
+
+// ─── SHADERS ─────────────────────────────────────────────────────────────────
+const VS=`precision highp float;
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute float aShell;   // 0=seed, 1,2,3=outer shells
+attribute float aCellId;
+attribute float aSide;    // 0=front face, 1=wall
+attribute float aWallT;   // wall depth: 0=outer edge (face), 1=inner edge (deep)
+attribute vec2 aUV;       // face UV — walls interpolate from edge UV toward centre
+
+uniform mat4 uMVP;
+uniform mat4 uMV;
+uniform float uTime;
+uniform float uQueenHz;
+uniform float uPresence;
+uniform float uRisk;
+uniform float uSmoke;
+uniform float uCellEnergy;
+uniform float uCellTransient;
+uniform float uCellMutation;
+uniform float uCellActive;
+uniform float uTransientScale;
+uniform float uProgDensity;  // 0=washy/slow, 1=percussive/fast — from audio classifier
+attribute vec3 aCellNormal;
+uniform float uMaxShell;
+
+varying vec3 vNorm;
+varying vec3 vWorldPos;
+varying float vShell;
+varying float vCellId;
+varying float vSide;
+varying float vWallT;
+varying float vEnergy;
+varying float vMutation;
+varying float vActive;
+varying float vDepthCue;
+varying vec2 vUV;
+
+void main(){
+  vec3 p=aPos;
+  float zone=aShell/uMaxShell; // 0=centre, 1=periphery
+
+  // Queen pulse: originates at seed, radiates outward shell by shell
+  // Queen freq: slider sets base, program density speeds it up
+  // Washy (density=0): slow breath. Percussive (density=1): up to 3x faster
+  float qFreq=(0.3+uQueenHz*5.5)*(1.0+uProgDensity*2.0);
+  float qPhase=uTime*qFreq - aShell*1.8 + aCellId*0.05;
+  float qPulse=sin(qPhase)*0.5+0.5;
+
+  // Rigid-body push — all 54 verts shift equally, no gaps
+  // Three components: breath (slow), energy (medium), transient (fast punch)
+
+  // Breath: queen pulse amplitude gated by slider
+  // At queenHz=0: very subtle micro-breath only (0.03*presence)
+  // At queenHz=1: full 0.18*presence amplitude
+  float qAmp=0.03+uQueenHz*0.15;
+  float qBreath=sin(qPhase)*qAmp*uPresence;
+
+  // Sustained energy: amplitude scales with program density
+  // At density=0 (ambient): very gentle swell, no jumpiness
+  // At density=1 (percussive): full amplitude response
+  float eBreath=uCellEnergy*(0.06+uProgDensity*0.20);
+
+  // Transient punch: sharp attack on onsets — snappy, program-dependent amplitude
+  // uTransientScale is high for percussive, low for washy material
+  // This makes beat-driven material cause visible discrete cell explosions
+  float tPunch=uCellTransient*0.55*uTransientScale;
+
+  // Risk amplifies everything quadratically
+  float riskAmp=1.0+uRisk*uRisk*5.5;
+
+  // Mutation bulge — slower, colony-wide pressure
+  float mBreath=uCellMutation*uRisk*0.22;
+
+  float totalPush=(qBreath+eBreath+tPunch+mBreath)*riskAmp;
+  p+=aCellNormal*totalPush;
+
+  gl_Position=uMVP*vec4(p,1.0);
+
+  // Depth cue: distance from camera in view space
+  vec4 vp=uMV*vec4(p,1.0);
+  vDepthCue=clamp(-vp.z/20.0, 0.0, 1.0); // 0=near, 1=far
+
+  vNorm=aNorm;
+  vWorldPos=p;
+  vShell=aShell;
+  vCellId=aCellId;
+  vSide=aSide;
+  vWallT=aWallT;
+  vEnergy=uCellEnergy;
+  vMutation=uCellMutation;
+  vActive=uCellActive;
+  vUV=aUV;
+}`;
+
+const FS=`precision highp float;
+varying vec3 vNorm;
+varying vec3 vWorldPos;
+varying float vShell;
+varying float vCellId;
+varying float vSide;
+varying float vWallT;
+varying float vEnergy;
+varying float vMutation;
+varying float vActive;
+varying float vDepthCue;
+varying vec2 vUV;
+
+uniform float uTime;
+uniform float uRisk;
+uniform float uPresence;
+uniform float uSmoke;
+uniform float uQueenHz;
+uniform float uAlpha;
+uniform float uMaxShell;
+uniform float uProgDensity;
+uniform float uTrailsActive;
+uniform sampler2D uAtlas;
+uniform float uHasMedia;
+uniform float uMediaAlpha;
+// Granular synthesis uniforms
+uniform float uGranular;        // 0=normal, 1=granular mode
+uniform float uGrainSize;       // 0..1 — grain footprint size
+uniform float uGrainDensity;    // 0..1 — number of grains
+uniform float uGrainScatter;    // 0..1 — displacement from cell centre
+uniform float uGrainSpeed;      // 0..1 — drift rate
+uniform float uGrainGhost;      // 0..1 — flat video depth bleed over grains
+uniform vec4  uOwnSlot;         // own atlas slot x,y,w,h
+uniform vec4  uGranularSrc;     // source slot for scattered grains (may differ from own)
+// Neighbour atlas slots for cross-cell scatter (up to 6 neighbours)
+uniform vec4  uNbrSlot[6];      // x,y,w,h in atlas UV space
+uniform float uNbrCount;        // how many neighbours are valid
+
+// Three-point lighting — slightly off-axis to show 3D form
+const vec3 KEY =vec3(0.309,0.515,0.799);
+const vec3 FILL=vec3(-0.799,0.309,0.515);
+const vec3 RIM =vec3(0.000,-0.469,-0.883);
+
+void main(){
+  float zone=vShell/uMaxShell;  // 0=seed/brood, 1=honey periphery
+  float e=vEnergy;
+  float sm=uSmoke;
+  float pr=uPresence;
+  float mut=vMutation;
+
+  // Inactive cells: fully transparent — trails show through behind them
+  if(vActive<0.5){
+    gl_FragColor=vec4(0.0,0.0,0.0,0.0);
+    return;
+  }
+
+  // Entropy: mutation pressure shifts apparent zone toward brood core
+  // High mutation + high risk = cell appears to "de-differentiate"
+  // A honey cell (zone=1) under sustained signal glows like brood (zone=0)
+  float entropy=mut*uRisk;
+  float zoneVisual=mix(zone, zone*0.2, clamp(entropy*1.8,0.0,1.0));
+
+  // Zone colour — brood to honey, now driven by zoneVisual
+  vec3 broodCol =vec3(0.97,0.46,0.05);  // hot orange — metabolic core
+  vec3 pollenCol=vec3(0.89,0.65,0.10);  // golden amber
+  vec3 honeyCol =vec3(0.68,0.44,0.12);  // deep amber
+  // Mutation surge: at extreme mutation, cells briefly flash white-hot
+  vec3 mutationCol=vec3(1.0,0.82,0.5);
+
+  vec3 baseCol;
+  if(zoneVisual<0.4)      baseCol=mix(broodCol, pollenCol, zoneVisual/0.4);
+  else if(zoneVisual<0.75)baseCol=mix(pollenCol,honeyCol, (zoneVisual-0.4)/0.35);
+  else                    baseCol=honeyCol;
+  // Mutation flash: blends toward white-hot at peak mutation
+  baseCol=mix(baseCol, mutationCol, clamp(mut*mut*uRisk*1.5,0.0,0.7));
+
+  // Lighting
+  vec3 n=normalize(vNorm);
+  float key =max(0.0,dot(n,KEY));
+  float fill=max(0.0,dot(n,FILL))*0.24;
+  float rim =pow(max(0.0,dot(n,RIM)),2.2)*0.18;
+  float back=max(0.0,-dot(n,KEY))*0.06;
+
+  // Inner glow: seed cell blazes, dims toward periphery
+  float innerGlow=mix(0.28,0.04,zone);
+
+  // Audio energy + mutation both drive brightness
+  // Mutation adds a secondary slower glow — sustained signal accumulates
+  float energyGlow=(e*0.72+mut*0.45)*pr;
+  vec3  energyTint=vec3(0.52,0.20,0.0)*(e+mut*0.5)*pr;
+
+  // Queen pulse — speed modulated by program density
+  float qFreq=(0.3+uQueenHz*5.5)*(1.0+uProgDensity*2.0);
+  float qPhase=uTime*qFreq - vShell*1.8 + vCellId*0.05;
+  float qSin=sin(qPhase);
+  float qPulse=(qSin*0.5+0.5)*(0.14-zone*0.06)*max(0.35,pr);
+
+  // Risk flicker — per-cell independent oscillation, grows with risk
+  // Uses a different frequency per cell so they don't all pulse in unison
+  float riskFlicker=1.0;
+  {
+    float rAmt=uRisk; // starts from 0 — always a tiny amount of life
+    float f1=sin(uTime*2.8+vCellId*2.3)*rAmt*(0.06+zone*0.10);
+    float f2=sin(uTime*1.1+vCellId*4.7+vShell*0.8)*rAmt*0.05;
+    // At low risk: just a gentle shimmer (f1+f2 small)
+    // At high risk: dramatic independent per-cell flicker
+    riskFlicker=1.0+f1+f2;
+  }
+
+  // Mutation pulse — slower throb as energy accumulates
+  float mutPulse=sin(uTime*0.6+vCellId*1.4)*mut*0.18*pr;
+
+  float lit=(0.05+key*0.52+fill+rim+back+innerGlow+energyGlow+qPulse+mutPulse)*riskFlicker;
+
+  // Walls dimmer than face — lit from within, not from key light
+  if(vSide>0.5) lit*=0.35;
+
+  // Depth fade: back of colony dims — implies depth and curvature
+  float depthDim=1.0-vDepthCue*0.55*(1.0-sm*0.3);
+
+  // Smoke: colony retreats inward — periphery dims first
+  float smokeDim=1.0-sm*(0.4+zone*0.5);
+
+  lit*=depthDim*smokeDim;
+  lit=clamp(lit,0.006,0.96);
+
+  vec3 col=baseCol*lit + energyTint*lit;
+
+  // Risk chromatic separation — periphery, walls
+  if(uRisk>0.4&&zone>0.3){
+    float rAmt=(uRisk-0.4)/0.6*(zone-0.3)/0.7;
+    float shift=sin(uTime*1.9+vCellId*3.5)*rAmt*0.20;
+    col.r=clamp(col.r+shift,0.0,1.0);
+    col.b=clamp(col.b-shift*0.5,0.0,1.0);
+  }
+
+  // Smoke desaturation
+  float luma=dot(col,vec3(0.299,0.587,0.114));
+  col=mix(col,vec3(luma*0.55),sm*0.75);
+
+  // When media is loaded: suppress geometry colour — content is the surface
+  // Areas with no content show black/transparent, not amber geometry
+  if(uHasMedia>0.5){
+    col=vec3(0.0); // black base — content composites onto this
+  }
+
+  // Video/image compositing — normal or granular mode
+  if(uHasMedia>0.5){
+    if(uGranular>0.5){
+      // ── GRANULAR MODE — runs for both face and walls ──────────────────────
+      // Compute grain accumulator using face UV space (walls share same UV)
+      int   GRAINS  = int(mix(8.0, 48.0, uGrainDensity));
+      float gSize   = mix(0.004, 0.04, uGrainSize) * (uOwnSlot.z + uOwnSlot.w);
+      float scatter = mix(0.0, 1.0, uGrainScatter*(1.0+uRisk*0.8))
+                      * (uOwnSlot.z*0.5);
+      float drift   = uTime * uGrainSpeed * 0.04;
+      vec3  gColAcc = vec3(0.0);
+      float gWtAcc  = 0.0;
+      vec2 slotCen  = vec2(uOwnSlot.x + uOwnSlot.z*0.5,
+                           uOwnSlot.y + uOwnSlot.w*0.5);
+
+      for(int gi=0; gi<48; gi++){
+        if(gi >= GRAINS) break;
+        float fi = float(gi);
+        float hx = fract(sin(fi*127.1 + vCellId*31.7)*43758.5453);
+        float hy = fract(sin(fi*311.7 + vCellId*17.3)*53758.5453);
+        float dx = (fract(sin(fi*91.3)*43.0 + drift*(0.5+hx*0.5)) - 0.5) * 2.0;
+        float dy = (fract(cos(fi*73.1)*37.0 + drift*(0.5+hy*0.5)) - 0.5) * 2.0;
+        vec2 gCen = slotCen + vec2(dx, dy) * scatter;
+        float dist = length(vUV - gCen);
+        float inGrain = 1.0 - smoothstep(gSize*0.5, gSize, dist);
+        if(inGrain < 0.01) continue;
+        float slotRnd = fract(sin(fi*213.5 + vCellId*7.3)*8765.4);
+        float nbrProb = uGrainScatter * uRisk;
+        vec4 srcSlot = uGranularSrc;
+        if(nbrProb > 0.1 && slotRnd < nbrProb && uNbrCount > 0.5){
+          int nbrIdx = int(slotRnd / nbrProb * uNbrCount);
+          if     (nbrIdx==0) srcSlot=uNbrSlot[0];
+          else if(nbrIdx==1) srcSlot=uNbrSlot[1];
+          else if(nbrIdx==2) srcSlot=uNbrSlot[2];
+          else if(nbrIdx==3) srcSlot=uNbrSlot[3];
+          else if(nbrIdx==4) srcSlot=uNbrSlot[4];
+          else               srcSlot=uNbrSlot[5];
+        }
+        vec2 localUV = (vUV - gCen) / gSize * 0.5 + 0.5;
+        localUV = clamp(localUV, 0.0, 1.0);
+        vec2 sampleUV = vec2(srcSlot.x + localUV.x*srcSlot.z,
+                             srcSlot.y + localUV.y*srcSlot.w);
+        vec3 gSample = texture2D(uAtlas, sampleUV).rgb;
+        float gLuma  = dot(gSample, vec3(0.299,0.587,0.114));
+        gSample = mix(gSample, vec3(gLuma*0.5), sm*0.7);
+        gColAcc += gSample * inGrain;
+        gWtAcc  += inGrain;
+      }
+
+      if(gWtAcc > 0.01){
+        vec3 gCol = gColAcc / gWtAcc;
+        float energyBleed = e*e*0.55*pr;
+        float mutBleed    = clamp(mut*uRisk*1.2, 0.0, 0.55);
+        float totalBleed  = clamp(energyBleed+mutBleed, 0.0, 0.72);
+        float blend       = clamp(uMediaAlpha*(1.0-totalBleed*0.7), 0.0, 1.0)
+                            * clamp(gWtAcc, 0.0, 1.0);
+        // Walls: fade granular content to black with depth — same as flat video
+        if(vSide>0.5){
+          float wallFade = 1.0-vWallT;
+          gCol *= wallFade*wallFade*0.55;
+          blend *= wallFade*0.9;
+        }
+        col = mix(col, gCol, blend);
+      }
+
+      // Ghost depth: flat video blends over grains on walls only — translucent layered look
+      if(uGrainGhost > 0.01 && vSide>0.5){
+        vec4 ghostSample = texture2D(uAtlas, vUV);
+        float gLuma = dot(ghostSample.rgb, vec3(0.299,0.587,0.114));
+        vec3 ghostCol = mix(ghostSample.rgb, vec3(gLuma*0.5), sm*0.7);
+        float wallFade = 1.0-vWallT;
+        ghostCol *= wallFade*wallFade*0.55;
+        col = mix(col, ghostCol, uGrainGhost*uMediaAlpha);
+      }
+
+    } else {
+      // ── NORMAL VIDEO/IMAGE MODE ───────────────────────────────────────────
+      vec2 vuv=vUV;
+      if(uRisk>0.2&&vSide<0.5){
+        float rAmt=(uRisk-0.2)/0.8;
+        float mutWarp=mut*uRisk;
+        float distX=sin(uTime*2.3+vCellId*1.7+vShell*0.9)*rAmt*0.018
+                   +sin(uTime*0.7+vCellId*3.1)*mutWarp*0.035;
+        float distY=cos(uTime*1.9+vCellId*2.3+vShell*1.1)*rAmt*0.014
+                   +cos(uTime*0.5+vCellId*2.8)*mutWarp*0.028;
+        vuv+=vec2(distX,distY);
+      }
+      vec4 med=texture2D(uAtlas,vuv);
+      float mLuma=dot(med.rgb,vec3(0.299,0.587,0.114));
+      vec3 mCol=mix(med.rgb,vec3(mLuma*0.5),sm*0.7);
+      if(vSide<0.5){
+        float energyBleed=e*e*0.55*pr;
+        float mutBleed=clamp(mut*uRisk*1.2,0.0,0.55);
+        float totalBleed=clamp(energyBleed+mutBleed,0.0,0.72);
+        float mutLift=mut*0.35*pr;
+        vec3 mBright=clamp(mCol*(1.0+mutLift),0.0,1.0);
+        float videoBlend=clamp(uMediaAlpha*(1.0-totalBleed*0.7),0.0,1.0);
+        col=mix(col,mBright,videoBlend);
+        float flashAmt=clamp((energyBleed-0.15)*1.4+clamp(mutBleed-0.25,0.0,1.0),0.0,0.35);
+        if(flashAmt>0.0){col+=baseCol*lit*flashAmt;col=clamp(col,0.0,1.0);}
+      } else {
+        float wallFade=1.0-vWallT;
+        float wallDim=wallFade*wallFade*0.55;
+        float mutWallBoost=1.0+mut*0.6*pr;
+        vec3 wallCol=mCol*wallDim*mutWallBoost;
+        float wallBlend=clamp(uMediaAlpha*wallFade*0.9,0.0,1.0);
+        col=mix(col,wallCol,wallBlend);
+      }
+    }
+  }
+
+  // Post-composite pulse — only on geometry cells, not media cells
+  // Media cells should show content only, not amber bleed
+  if(uHasMedia<0.5){
+    float postPulse=qPulse*0.35 + mutPulse*0.25;
+    col+=vec3(0.85,0.55,0.08)*postPulse*(1.0-sm*0.6);
+  }
+  col=clamp(col,0.0,1.0);
+
+  gl_FragColor=vec4(col,uAlpha);
+}`;
+
+function mkShader(type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){fatal('Shader:\n'+gl.getShaderInfoLog(s));throw 0;}
+  return s;
+}
+function mkProg(vs,fs){
+  const p=gl.createProgram();
+  gl.attachShader(p,mkShader(gl.VERTEX_SHADER,vs));
+  gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){fatal('Link:\n'+gl.getProgramInfoLog(p));throw 0;}
+  return p;
+}
+const PP=mkProg(VS,FS);
+
+// ─── FEEDBACK (TRAILS) SHADERS ───────────────────────────────────────────────
+// Ported directly from buckyball build — ping-pong FBO with decay + echo
+const VS_FB=`precision highp float;
+attribute vec2 aPos;varying vec2 vUV;
+void main(){vUV=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}`;
+
+const FS_FB=`precision highp float;
+varying vec2 vUV;
+uniform sampler2D uTex;
+uniform float uDecay;
+uniform float uRisk;
+uniform float uEcho;
+uniform float uTime;
+void main(){
+  vec2 c=vec2(0.5,0.5);
+  vec2 d=vUV-c;
+
+  // Contraction + rotation from echo/risk — same as before
+  float scl=1.0-uEcho*0.024;
+  float angle=uRisk*uEcho*0.022;
+  float cs=cos(angle),sn=sin(angle);
+  vec2 rd=vec2(cs*d.x-sn*d.y, sn*d.x+cs*d.y);
+  vec2 uv=c+rd*scl;
+
+  // Sample the frame ONCE at the contracted UV — preserves actual content colour
+  vec4 col=texture2D(uTex,uv);
+  vec3 rgb=col.rgb;
+  float luma=dot(rgb,vec3(0.299,0.587,0.114));
+
+  // Content-aware spread: at high echo+risk, stretch colours away from grey
+  // This amplifies the EXISTING hue rather than imposing fixed RGB fringing
+  // Desaturated content stays desaturated; saturated content gets more vivid
+  float spread=uEcho*uRisk*0.18;
+  vec3 grey=vec3(luma);
+  rgb=mix(rgb, rgb+(rgb-grey)*spread, clamp(spread*2.0,0.0,1.0));
+
+  // Self-oscillation bloom — hue-preserving: bright areas amplify uniformly
+  float ampFactor=1.0+uEcho*uRisk*luma*0.18;
+  float bloomAmt=uRisk*0.55;
+  rgb=mix(rgb*uDecay, rgb*uDecay*ampFactor, bloomAmt);
+
+  // Uniform decay — no fixed per-channel splitting, colour character is preserved
+  rgb=clamp(rgb,0.0,1.0);
+
+  gl_FragColor=vec4(rgb, col.a*uDecay);
+}`;
+
+const PFB=mkProg(VS_FB,FS_FB);
+
+// ─── PING-PONG FRAMEBUFFERS ───────────────────────────────────────────────────
+let fbRead,fbWrite,texRead,texWrite,depthRead,depthWrite;
+let fbInitialized=false;
+
+function mkFBO(){
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const depth=gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+  const fb=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+  return{fb,tex,depth};
+}
+
+function initFBOs(){
+  const a=mkFBO(),b=mkFBO();
+  fbRead=a.fb;texRead=a.tex;depthRead=a.depth;
+  fbWrite=b.fb;texWrite=b.tex;depthWrite=b.depth;
+  // Clear both to black
+  [fbRead,fbWrite].forEach(fb=>{
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+initFBOs();
+
+// Rebuild FBOs on resize
+window.addEventListener('resize',()=>{
+  [texRead,texWrite].forEach(tex=>{
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  });
+  [depthRead,depthWrite].forEach(rb=>{
+    gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+  });
+  gl.bindTexture(gl.TEXTURE_2D,null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+  fbInitialized=false;
+});
+
+// Full-screen quad for feedback blit
+const bQuad=(() => {
+  const b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  return b;
+})();
+
+// Feedback uniform locations
+const UFB={
+  tex:gl.getUniformLocation(PFB,'uTex'),
+  decay:gl.getUniformLocation(PFB,'uDecay'),
+  risk:gl.getUniformLocation(PFB,'uRisk'),
+  echo:gl.getUniformLocation(PFB,'uEcho'),
+  time:gl.getUniformLocation(PFB,'uTime'),
+};
+const aFBpos=gl.getAttribLocation(PFB,'aPos');
+
+function ss3(e0,e1,x){const t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t);}
+
+function blitFB(srcTex,decay,rk,echo,time){
+  gl.useProgram(PFB);
+  gl.bindBuffer(gl.ARRAY_BUFFER,bQuad);
+  gl.enableVertexAttribArray(aFBpos);
+  gl.vertexAttribPointer(aFBpos,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE1); // use unit 1 — unit 0 is atlas
+  gl.bindTexture(gl.TEXTURE_2D,srcTex);
+  gl.uniform1i(UFB.tex,1);
+  gl.uniform1f(UFB.decay,decay);
+  gl.uniform1f(UFB.risk,rk);
+  gl.uniform1f(UFB.echo,echo);
+  gl.uniform1f(UFB.time,time);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+
+// ─── GEOMETRY CONSTANTS (verified in Node — true FCC close-packing) ──────────
+// LAYER_Z = sqrt(2/3)*cellDiam — the only value where all 12 neighbours equidistant
+// OFF_X/Y = centroid of 3 same-layer neighbours — correct interstice position
+// FWD/BWD offsets differ by parity — verified exhaustively in Node
+const G={
+  R:1.0, r:Math.sqrt(3)/2,
+  D:Math.sqrt(3)*0.82,        // cell depth: slightly shorter than full 2r for visual clarity
+  LAYER_Z:Math.sqrt(2/3)*Math.sqrt(3), // = sqrt(2) ≈ 1.4142 — verified correct
+  OFF_X:0.5,                  // inter-layer XY offset X
+  OFF_Y:Math.sqrt(3)/2,       // inter-layer XY offset Y (= r)
+  INSET:0.88,
+  MAX_SHELL:3,
+  // Inter-layer neighbour axial offsets (verified: all 12 neighbours equidistant)
+  FWD_EVEN:[[-1,0],[0,-1],[0,0]], // even layer → next layer
+  BWD_EVEN:[[-1,0],[0,-1],[0,0]], // even layer → prev layer
+  FWD_ODD: [[0,0],[0,1],[1,0]],   // odd layer → next layer
+  BWD_ODD: [[0,0],[0,1],[1,0]],   // odd layer → prev layer
+};
+
+// ─── 3D CELL GENERATION ──────────────────────────────────────────────────────
+function hexToWorld(q,rc,s){
+  const x=G.R*1.5*q;
+  const y=G.R*(Math.sqrt(3)/2*q+Math.sqrt(3)*rc);
+  const lx=(Math.abs(s)%2===1)?G.OFF_X:0;
+  const ly=(Math.abs(s)%2===1)?G.OFF_Y:0;
+  return[x+lx, y+ly, s*G.LAYER_Z];
+}
+function cellKey(q,rc,s){return`${q},${rc},${s}`;}
+function get12N(q,rc,s){
+  const same=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]].map(([dq,dr])=>[q+dq,rc+dr,s]);
+  const fwdOff=Math.abs(s)%2===0?G.FWD_EVEN:G.FWD_ODD;
+  const bwdOff=Math.abs(s)%2===0?G.BWD_EVEN:G.BWD_ODD;
+  const fwd=fwdOff.map(([dq,dr])=>[q+dq,rc+dr,s+1]);
+  const bwd=bwdOff.map(([dq,dr])=>[q+dq,rc+dr,s-1]);
+  return[...same,...fwd,...bwd];
+}
+
+function generateCells(){
+  const map=new Map();
+  const queue=[[0,0,0,0]];
+  map.set(cellKey(0,0,0),{q:0,rc:0,s:0,shell:0,world:hexToWorld(0,0,0)});
+  while(queue.length){
+    const[q,rc,s,shell]=queue.shift();
+    if(shell>=G.MAX_SHELL)continue;
+    for(const[nq,nr,ns] of get12N(q,rc,s)){
+      const k=cellKey(nq,nr,ns);
+      if(!map.has(k)){
+        map.set(k,{q:nq,rc:nr,s:ns,shell:shell+1,world:hexToWorld(nq,nr,ns)});
+        queue.push([nq,nr,ns,shell+1]);
+      }
+    }
+  }
+  // Assign IDs and outward-facing normals
+  const cells=[...map.values()];
+  cells.forEach((c,i)=>{
+    c.id=i;
+    const[x,y,z]=c.world;
+    const l=Math.sqrt(x*x+y*y+z*z)||1;
+    c.normal= l<0.01 ? [0,0,1] : [x/l,y/l,z/l];
+  });
+  return cells;
+}
+
+const CELLS=generateCells();
+console.log('Cells generated:',CELLS.length);
+
+// OSC per-cell energy array — sized to CELLS, safe to declare here
+const oscCellEnergy   = new Float32Array(CELLS.length);
+const oscCellPrev     = new Float32Array(CELLS.length); // for transient detection
+const oscCellTransient= new Float32Array(CELLS.length); // detected transients
+let oscNectar     = -1;  // -1 = no OSC nectar received yet
+let oscFood       = -1;  // -1 = no OSC food received yet
+let oscNectarPrev =  0;  // previous nectar value for transient detection
+// Start OSC bridge connection now that CELLS exists
+oscConnect();
+
+// ─── ADJACENCY LIST ───────────────────────────────────────────────────────────
+// For each cell, indices of its neighbours that exist within CELLS
+// Frontier cells (shell=MAX_SHELL) have fewer than 12 — verified in Node
+const keyToIdx=new Map(CELLS.map((c,i)=>[cellKey(c.q,c.rc,c.s),i]));
+const ADJ=CELLS.map(c=>
+  get12N(c.q,c.rc,c.s)
+    .map(([q,rc,s])=>keyToIdx.get(cellKey(q,rc,s)))
+    .filter(idx=>idx!==undefined)
+);
+
+// Precomputed neighbour slot UV arrays built after ATLAS constants below
+
+// ─── COLONY STATE ─────────────────────────────────────────────────────────────
+// cellMutation: propagated energy — spreads between neighbours over time
+// cellActive: density culling — 0=dark ghost, 1=fully rendered
+const cellMutation=new Float32Array(CELLS.length);
+const cellActive=new Uint8Array(CELLS.length).fill(1);
+
+// Propagation parameters — tuned for visible spread at musical tempos
+const PROP_RATE=0.14;    // rate mutation spreads toward neighbour mean
+const PROP_DECAY=0.91;   // per-frame decay when energy absent
+const PROP_INJECT=0.55;  // how strongly own energy feeds own mutation
+
+function updateColonyState(){
+  const density=P.density;
+  const risk=P.risk;
+
+  // ── DENSITY: compute active frontier ────────────────────────────────────
+  // Frontier = density * (MAX_SHELL+1) — cells beyond frontier go dark
+  // Mutation pressure can push frontier outward slightly
+  const overallMut=cellMutation.reduce((s,v)=>s+v,0)/CELLS.length;
+  const frontier=density*(G.MAX_SHELL+1) + overallMut*risk*0.8;
+
+  CELLS.forEach((c,i)=>{
+    // Frontier cells flicker: stochastic activation at boundary
+    if(c.shell<frontier-0.5){
+      cellActive[i]=1;
+    } else if(c.shell>frontier+0.5){
+      cellActive[i]=0;
+    } else {
+      // In the transition zone — probabilistic
+      const p=1.0-(c.shell-frontier+0.5);
+      cellActive[i]=(Math.random()<p+cellMutation[i]*0.3)?1:0;
+    }
+  });
+
+  // ── PROPAGATION: spread energy between neighbours ────────────────────────
+  const next=new Float32Array(CELLS.length);
+  for(let i=0;i<CELLS.length;i++){
+    if(!cellActive[i]){next[i]=cellMutation[i]*0.85;continue;} // inactive: decay faster
+    const nbs=ADJ[i];
+    // Mean of active neighbours' mutation values
+    let nbSum=0,nbCount=0;
+    for(let j=0;j<nbs.length;j++){
+      if(cellActive[nbs[j]]){nbSum+=cellMutation[nbs[j]];nbCount++;}
+    }
+    const nbMean=nbCount>0?nbSum/nbCount:0;
+    // Target: blend of own energy injection and neighbour mean
+    const target=cellEnergies[i]*PROP_INJECT + nbMean*(1-PROP_INJECT);
+    // Move toward target, with decay pulling back to zero
+    next[i]=cellMutation[i]*PROP_DECAY+(target-cellMutation[i])*PROP_RATE;
+    next[i]=Math.max(0,Math.min(1,next[i]));
+  }
+  cellMutation.set(next);
+}
+
+// ─── BUILD GPU GEOMETRY ───────────────────────────────────────────────────────
+// Per cell: 6 face tris (18 verts) + 6 wall quads (36 verts) = 54 verts
+// Face normal = outward from colony centre (cell.normal)
+// Wall normals = outward from cell centre in the cell's local hex plane
+
+function hexFaceVerts(cx,cy,cz,normal,inset){
+  // Build a local coordinate frame perpendicular to the cell normal
+  // so we can place hex vertices in the plane of the cell face
+  const n=[...normal];
+  // Build tangent: use world up [0,1,0] unless normal is nearly parallel
+  let up=[0,1,0];
+  if(Math.abs(n[1])>0.9) up=[1,0,0];
+  // tangent = up × n, bitangent = n × tangent
+  function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  function norm3(v){const l=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];}
+  const tang=norm3(cross(up,n));
+  const bitan=norm3(cross(n,tang));
+
+  const verts=[];
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI*2/6;
+    const cos_a=Math.cos(a)*G.R*inset;
+    const sin_a=Math.sin(a)*G.R*inset;
+    verts.push([
+      cx + tang[0]*cos_a + bitan[0]*sin_a,
+      cy + tang[1]*cos_a + bitan[1]*sin_a,
+      cz + tang[2]*cos_a + bitan[2]*sin_a,
+    ]);
+  }
+  return{verts,tang,bitan};
+}
+
+// UV scale: maps tangent-frame coords to [0,1]
+// scale = 1/(2*R*INSET) — verified in Node
+const UV_SCALE=1/(2*G.R*G.INSET);
+
+// Atlas layout: 13×12 = 156 slots for 153 cells, 128×128px each
+const ATLAS_COLS=13, ATLAS_ROWS=12, SLOT_PX=256;
+const ATLAS_W=ATLAS_COLS*SLOT_PX, ATLAS_H=ATLAS_ROWS*SLOT_PX;
+
+// Neighbour atlas slot UV arrays for granular cross-cell scatter
+function slotUVArr(ci){
+  const col=ci%ATLAS_COLS, row=Math.floor(ci/ATLAS_COLS);
+  return[col*SLOT_PX/ATLAS_W, row*SLOT_PX/ATLAS_H, SLOT_PX/ATLAS_W, SLOT_PX/ATLAS_H];
+}
+const CELL_NBR_SLOTS=CELLS.map((_,ci)=>{
+  const nbrs=ADJ[ci].slice(0,6);
+  const slots=[];
+  for(let n=0;n<6;n++){
+    if(n<nbrs.length){ const s=slotUVArr(nbrs[n]); slots.push(...s); }
+    else slots.push(0,0,0,0);
+  }
+  return new Float32Array(slots); // 24 floats: 6×vec4
+});
+
+function slotUV(cellIdx){
+  // Returns {x,y,w,h} — atlas UV region for this cell's slot
+  const col=cellIdx%ATLAS_COLS, row=Math.floor(cellIdx/ATLAS_COLS);
+  return{
+    x:col*SLOT_PX/ATLAS_W, y:row*SLOT_PX/ATLAS_H,
+    w:SLOT_PX/ATLAS_W,     h:SLOT_PX/ATLAS_H
+  };
+}
+
+function faceUV(cx,cy,cz,tang,bitan,vx,vy,vz,slot){
+  // Local UV in [0,1] via tangent projection
+  const dx=vx-cx, dy=vy-cy, dz=vz-cz;
+  function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  const lu=0.5+dot3([dx,dy,dz],tang)*UV_SCALE;
+  const lv=0.5+dot3([dx,dy,dz],bitan)*UV_SCALE;
+  // Map into atlas slot
+  return[slot.x+lu*slot.w, slot.y+lv*slot.h];
+}
+
+function buildGeo(){
+  const pos=[],nor=[],shell=[],cid=[],side=[],uv=[],uv_wallT=[],cnorm=[];
+
+  CELLS.forEach((cell,ci)=>{
+    const[cx,cy,cz]=cell.world;
+    const n=cell.normal;
+    const{verts,tang,bitan}=hexFaceVerts(cx,cy,cz,n,G.INSET);
+    const slot=slotUV(ci);
+
+    // Centre UV
+    const uvCen=faceUV(cx,cy,cz,tang,bitan,cx,cy,cz,slot);
+
+    // ── FRONT FACE: fan from centre — wallT=0 throughout ─────────────────
+    for(let i=0;i<6;i++){
+      const j=(i+1)%6;
+      const va=verts[i], vb=verts[j];
+      const uvA=faceUV(cx,cy,cz,tang,bitan,...va,slot);
+      const uvB=faceUV(cx,cy,cz,tang,bitan,...vb,slot);
+      pos.push(cx,cy,cz, va[0],va[1],va[2], vb[0],vb[1],vb[2]);
+      uv.push(...uvCen,...uvA,...uvB);
+      uv_wallT.push(0,0,0); // front face — always outer
+      for(let k=0;k<3;k++){nor.push(...n);shell.push(cell.shell);cid.push(ci);side.push(0);cnorm.push(...cell.normal);}
+    }
+
+    // ── WALLS: 6 quads — UV interpolates from face-edge to slot centre ──
+    const depth=G.D;
+    const uvCenSlot=[slot.x+slot.w*0.5, slot.y+slot.h*0.5]; // slot centre = deep point
+    for(let i=0;i<6;i++){
+      const j=(i+1)%6;
+      const va=verts[i], vb=verts[j];
+      const ia=[va[0]-n[0]*depth, va[1]-n[1]*depth, va[2]-n[2]*depth];
+      const ib=[vb[0]-n[0]*depth, vb[1]-n[1]*depth, vb[2]-n[2]*depth];
+      const mx=(va[0]+vb[0])/2-cx;
+      const my=(va[1]+vb[1])/2-cy;
+      const mz=(va[2]+vb[2])/2-cz;
+      const ml=Math.sqrt(mx*mx+my*my+mz*mz)||1;
+      const wn=[mx/ml,my/ml,mz/ml];
+      // UV: outer verts (t=0) use face UV, inner verts (t=1) use slot centre
+      const uvVa=faceUV(cx,cy,cz,tang,bitan,...va,slot);
+      const uvVb=faceUV(cx,cy,cz,tang,bitan,...vb,slot);
+      // Triangle 1: va(t=0), ia(t=1), ib(t=1)
+      // Triangle 2: va(t=0), ib(t=1), vb(t=0)
+      pos.push(
+        va[0],va[1],va[2],  ia[0],ia[1],ia[2],  ib[0],ib[1],ib[2],
+        va[0],va[1],va[2],  ib[0],ib[1],ib[2],  vb[0],vb[1],vb[2]
+      );
+      uv.push(...uvVa,...uvCenSlot,...uvCenSlot,  ...uvVa,...uvCenSlot,...uvVb);
+      // wallT: 0=outer(face edge), 1=inner(deep)
+      const wallT=[0,1,1, 0,1,0];
+      for(let k=0;k<6;k++){nor.push(...wn);shell.push(cell.shell);cid.push(ci);side.push(1);cnorm.push(...cell.normal);}
+      // wallT stored per-vertex — need a separate array
+      uv_wallT.push(...wallT);
+    }
+  });
+
+  return{
+    pos:new Float32Array(pos),
+    nor:new Float32Array(nor),
+    shell:new Float32Array(shell),
+    cid:new Float32Array(cid),
+    side:new Float32Array(side),
+    uv:new Float32Array(uv),
+    wallT:new Float32Array(uv_wallT),
+    cnorm:new Float32Array(cnorm),
+    count:pos.length/3,
+  };
+}
+
+const GEO=buildGeo();
+console.log('Geometry built:',GEO.count,'verts');
+
+function mkBuf(d){
+  const b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+  return b;
+}
+const bPos=mkBuf(GEO.pos);
+const bNor=mkBuf(GEO.nor);
+const bShell=mkBuf(GEO.shell);
+const bCid=mkBuf(GEO.cid);
+const bSide=mkBuf(GEO.side);
+const bUV=mkBuf(GEO.uv);
+const bWallT=mkBuf(GEO.wallT);
+const bCNorm=mkBuf(GEO.cnorm);
+
+// ─── UNIFORM / ATTRIBUTE LOCATIONS ───────────────────────────────────────────
+const UL={
+  mvp:gl.getUniformLocation(PP,'uMVP'),
+  mv:gl.getUniformLocation(PP,'uMV'),
+  time:gl.getUniformLocation(PP,'uTime'),
+  queen:gl.getUniformLocation(PP,'uQueenHz'),
+  presence:gl.getUniformLocation(PP,'uPresence'),
+  risk:gl.getUniformLocation(PP,'uRisk'),
+  smoke:gl.getUniformLocation(PP,'uSmoke'),
+  cellEnergy:gl.getUniformLocation(PP,'uCellEnergy'),
+  cellTransient:gl.getUniformLocation(PP,'uCellTransient'),
+  cellMutation:gl.getUniformLocation(PP,'uCellMutation'),
+  cellActive:gl.getUniformLocation(PP,'uCellActive'),
+  transientScale:gl.getUniformLocation(PP,'uTransientScale'),
+  progDensity:gl.getUniformLocation(PP,'uProgDensity'),
+  // cellNormal now a vertex attribute — no uniform needed
+  maxShell:gl.getUniformLocation(PP,'uMaxShell'),
+  alpha:gl.getUniformLocation(PP,'uAlpha'),
+  trailsActive:gl.getUniformLocation(PP,'uTrailsActive'),
+  atlas:gl.getUniformLocation(PP,'uAtlas'),
+  hasMedia:gl.getUniformLocation(PP,'uHasMedia'),
+  mediaAlpha:gl.getUniformLocation(PP,'uMediaAlpha'),
+  granular:gl.getUniformLocation(PP,'uGranular'),
+  grainSize:gl.getUniformLocation(PP,'uGrainSize'),
+  grainDensity:gl.getUniformLocation(PP,'uGrainDensity'),
+  grainScatter:gl.getUniformLocation(PP,'uGrainScatter'),
+  grainSpeed:gl.getUniformLocation(PP,'uGrainSpeed'),
+  grainGhost:gl.getUniformLocation(PP,'uGrainGhost'),
+  ownSlot:gl.getUniformLocation(PP,'uOwnSlot'),
+  granularSrc:gl.getUniformLocation(PP,'uGranularSrc'),
+  nbrSlot:Array.from({length:6},(_,i)=>gl.getUniformLocation(PP,`uNbrSlot[${i}]`)),
+  nbrCount:gl.getUniformLocation(PP,'uNbrCount'),
+};
+const AL={
+  pos:gl.getAttribLocation(PP,'aPos'),
+  nor:gl.getAttribLocation(PP,'aNorm'),
+  shell:gl.getAttribLocation(PP,'aShell'),
+  cid:gl.getAttribLocation(PP,'aCellId'),
+  side:gl.getAttribLocation(PP,'aSide'),
+  wallT:gl.getAttribLocation(PP,'aWallT'),
+  cnorm:gl.getAttribLocation(PP,'aCellNormal'),
+  uv:gl.getAttribLocation(PP,'aUV'),
+};
+
+// Vertex ranges per cell: 54 verts each
+const VERTS_PER_CELL=54;
+
+// ─── FREQUENCY MAPPING ────────────────────────────────────────────────────────
+const USABLE_BINS=217, BAND_HALF=5;
+const cellBin=new Int32Array(CELLS.length);
+const Y_MIN=-5.20, Y_RANGE=10.83;
+CELLS.forEach((c,i)=>{
+  const tY=Math.max(0,Math.min(1,(c.world[1]-Y_MIN)/Y_RANGE));
+  const tShell=c.shell/G.MAX_SHELL;
+  const t=Math.max(0,Math.min(1, Math.pow(tY,1.3)*0.85+tShell*0.15));
+  cellBin[i]=Math.max(2,Math.floor(Math.pow(t,1.5)*USABLE_BINS));
+});
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+let analyser=null,fftData=null;
+const cellEnergies=new Float32Array(CELLS.length);
+let overallEnergy=0;
+let audioSourceInfo={type:'none',label:'no audio'}; // tracks current source for preset save
+
+function initAudio(src){
+  const ctx=new AudioContext();
+  analyser=ctx.createAnalyser();
+  analyser.fftSize=512;
+  analyser.smoothingTimeConstant=0.55;
+  fftData=new Uint8Array(analyser.frequencyBinCount);
+  if(src.stream){
+    ctx.createMediaStreamSource(src.stream).connect(analyser);
+    audioSourceInfo={type:'mic',label:'microphone'};
+  } else {
+    const s=ctx.createBufferSource();s.buffer=src.buf;s.loop=true;s.start(0);
+    s.connect(analyser);analyser.connect(ctx.destination);
+    audioSourceInfo={type:'file',label:src.label||'audio file'};
+  }
+  document.getElementById('audio-prompt').style.display='none';
+  document.getElementById('status').textContent=audioSourceInfo.label;
+}
+
+// Transient detection state
+const cellPrev=new Float32Array(CELLS.length);   // previous raw value per cell
+const cellTransient=new Float32Array(CELLS.length); // transient punch 0..1, decays fast
+let overallTransient=0;   // colony-wide transient level
+let programDensity=0;     // 0=sparse/washy, 1=dense/percussive — slow classifier
+let prevOverallRaw=0;
+
+function processAudio(){
+  if(!analyser)return;
+  analyser.getByteFrequencyData(fftData);
+  let sum=0, transSum=0, rawSum=0;
+
+  CELLS.forEach((c,i)=>{
+    const lo=Math.max(0,cellBin[i]-BAND_HALF);
+    const hi=Math.min(fftData.length-1,cellBin[i]+BAND_HALF);
+    let peak=0;
+    for(let b=lo;b<=hi;b++) if(fftData[b]>peak) peak=fftData[b];
+    const raw=Math.min(1,(peak/255)*inputGain);
+
+    // Transient: sharp positive jump above a threshold
+    // Threshold prevents ambient fluctuations from triggering — only real attacks fire
+    const delta=raw-cellPrev[i];
+    const TRANSIENT_THRESH=0.12; // minimum delta to count as a transient
+    const transient=(delta>TRANSIENT_THRESH)
+      ? Math.min(1,(delta-TRANSIENT_THRESH)*4.5)
+      : 0;
+    // Decay speed also program-dependent: slower for ambient (smoother), faster for percussive
+    const tDecay=0.55+programDensity*0.22; // 0.55 washy → 0.77 percussive
+    cellTransient[i]=Math.max(transient, cellTransient[i]*tDecay);
+    cellPrev[i]=raw;
+    transSum+=cellTransient[i];
+
+    // Energy: both attack AND release are program-dependent
+    // Washy: slow attack (0.12) + slow release (0.04) = smooth sustained swell
+    // Percussive: fast attack (0.72) + faster release (0.14) = snappy hits
+    const attackRate=0.12+programDensity*0.60;  // 0.12 washy → 0.72 percussive
+    const releaseRate=0.04+programDensity*0.10;
+    const rate=raw>cellEnergies[i]?attackRate:releaseRate;
+    cellEnergies[i]+=(raw-cellEnergies[i])*rate;
+    sum+=cellEnergies[i];
+    rawSum+=raw;
+  });
+
+  overallEnergy=sum/CELLS.length;
+  overallTransient=transSum/CELLS.length;
+
+  // Program density classifier: measures how "spiky" the signal is
+  // High variance between frames = percussive. Low variance = sustained/washy.
+  const curOverallRaw=rawSum/CELLS.length;
+  const frameDelta=Math.abs(curOverallRaw-prevOverallRaw);
+  prevOverallRaw=curOverallRaw;
+  // Slow integration — classifier adapts over ~3 seconds
+  programDensity+=(Math.min(1,frameDelta*8)-programDensity)*0.015;
+}
+
+document.getElementById('btn-mic').addEventListener('click',async()=>{
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});initAudio({stream:s});}
+  catch(e){fatal('Mic: '+e.message);}
+});
+document.getElementById('btn-file').addEventListener('click',()=>document.getElementById('file-input').click());
+document.getElementById('file-input').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const ab=await f.arrayBuffer();
+  const ctx=new AudioContext();
+  const buf=await ctx.decodeAudioData(ab);
+  initAudio({buf});
+  document.getElementById('status').textContent=f.name.slice(0,26);
+});
+document.getElementById('btn-skip').addEventListener('click',()=>{
+  document.getElementById('audio-prompt').style.display='none';
+});
+
+// ─── ATLAS TEXTURE + PER-CELL MEDIA ──────────────────────────────────────────
+// Atlas canvas — 2D, updated each frame with active video/image content
+const atlasCanvas=document.createElement('canvas');
+atlasCanvas.width=ATLAS_W; atlasCanvas.height=ATLAS_H;
+const atlasCtx=atlasCanvas.getContext('2d',{willReadFrequently:false,alpha:false});
+
+// WebGL atlas texture
+const atlasTex=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,atlasTex);
+// Initialise with opaque black — required for texSubImage2D to work on uninitialised regions
+const blackPixels=new Uint8Array(ATLAS_W*ATLAS_H*4);
+for(let j=3;j<blackPixels.length;j+=4) blackPixels[j]=255; // alpha=1
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,ATLAS_W,ATLAS_H,0,gl.RGBA,gl.UNSIGNED_BYTE,blackPixels);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.bindTexture(gl.TEXTURE_2D,null);
+
+// ─── OSCILLATOR STATE ────────────────────────────────────────────────────────
+// Per-cell oscillator — mirrors SWARM oscillator module parameters exactly
+// When active, drives cellEnergies[i] directly, bypassing audio FFT
+const cellOsc=CELLS.map(()=>({
+  active:  false,
+  freq:    1.0,    // Hz — 0.01 to 20
+  shape:   'sine', // sine | square | saw | tri | pulse
+  amp:     1.0,    // 0..1
+  phase:   0.0,    // degrees 0..360
+  pw:      0.5,    // pulse width 0..1 (pulse shape only)
+}));
+
+// Waveform generator — t in seconds, returns 0..1 (unipolar)
+function oscWave(osc, t){
+  const ph=(t*osc.freq + osc.phase/360) % 1.0;
+  const p=ph<0?ph+1:ph; // always positive
+  let v;
+  switch(osc.shape){
+    case 'sine':   v=Math.sin(p*Math.PI*2)*0.5+0.5; break;
+    case 'square': v=p<osc.pw?1.0:0.0; break;
+    case 'saw':    v=p; break;
+    case 'tri':    v=p<0.5?p*2:2-p*2; break;
+    case 'pulse':  v=p<osc.pw?1.0:0.0; break;
+    default:       v=0.5;
+  }
+  return v*osc.amp;
+}
+
+// Per-cell media state
+const cellMedia=CELLS.map(()=>({
+  loaded:false,
+  video:null,        // HTMLVideoElement or null
+  image:null,        // HTMLImageElement or null
+  startT:0,endT:1,   // loop region (video)
+  rate:1,reverse:false,
+  alpha:1.0,         // mediaAlpha for this cell
+  // Granular synthesis
+  granular:false,
+  grainSize:0.3,
+  grainDensity:0.5,
+  grainScatter:0.3,
+  grainSpeed:0.3,
+  grainGhost:0.0,  // 0=grains only, 1=full flat video depth bleed
+}));
+
+let anyMediaLoaded=false;
+
+// Offscreen slot canvas for single-cell uploads
+const slotCanvas=document.createElement('canvas');
+slotCanvas.width=SLOT_PX; slotCanvas.height=SLOT_PX;
+const slotCtx=slotCanvas.getContext('2d',{willReadFrequently:false,alpha:false});
+function drawCropFill(ctx,src,dx,dy,dw,dh){
+  const sw=src.videoWidth||src.naturalWidth||src.width||dw;
+  const sh=src.videoHeight||src.naturalHeight||src.height||dh;
+  if(!sw||!sh){ctx.drawImage(src,dx,dy,dw,dh);return;}
+  const srcAR=sw/sh,dstAR=dw/dh;
+  let sx=0,sy=0,cw=sw,ch=sh;
+  if(srcAR>dstAR){cw=sh*dstAR;sx=(sw-cw)/2;}
+  else{ch=sw/dstAR;sy=(sh-ch)/2;}
+  ctx.drawImage(src,sx,sy,cw,ch,dx,dy,dw,dh);
+}
+
+// Track per-video last uploaded time + per-cell image upload state
+const videoUploadTime=new WeakMap();
+const imageUploaded=new Set();
+
+// Pre-fill atlasCanvas with black (already done at init via blackPixels)
+
+function updateAtlas(){
+  if(!anyMediaLoaded)return;
+
+  // Fast path: check if all loaded cells share exactly ONE video element
+  // If so, draw it once to a slot, tile across atlasCanvas, upload entire atlas once
+  const loadedMedia=cellMedia.filter(m=>m.loaded);
+  if(loadedMedia.length===0)return;
+
+  const uniqueVideos=new Set(loadedMedia.map(m=>m.video).filter(Boolean));
+  const uniqueImages=new Set(loadedMedia.map(m=>m.image).filter(Boolean));
+
+  // Single shared video — most common case after "assign all"
+  if(uniqueVideos.size===1&&uniqueImages.size===0){
+    const vid=[...uniqueVideos][0];
+    if(vid.readyState<2)return;
+    const ct=vid.currentTime;
+    const lastCt=videoUploadTime.get(vid);
+    if(lastCt!==undefined&&Math.abs(ct-lastCt)<0.001)return; // frame unchanged
+    videoUploadTime.set(vid,ct);
+
+    // Enforce loop region using first loaded cell's settings
+    const m0=loadedMedia[0];
+    const dur=vid.duration||1;
+    const ls=m0.startT*dur,le=m0.endT*dur;
+    if(ct<ls||ct>=le) vid.currentTime=m0.reverse?le-0.01:ls;
+    vid.playbackRate=Math.max(0.0625,Math.abs(m0.rate));
+
+    // Draw video frame to slot canvas once
+    slotCtx.fillStyle='#000';slotCtx.fillRect(0,0,SLOT_PX,SLOT_PX);
+    drawCropFill(slotCtx,vid,0,0,SLOT_PX,SLOT_PX);
+
+    // Tile that slot across the entire atlasCanvas for all loaded cells
+    cellMedia.forEach((m,i)=>{
+      if(!m.loaded||m.video!==vid)return;
+      const col=i%ATLAS_COLS,row=Math.floor(i/ATLAS_COLS);
+      atlasCtx.drawImage(slotCanvas,col*SLOT_PX,row*SLOT_PX,SLOT_PX,SLOT_PX);
+    });
+
+    // Single full atlas upload — ONE texImage2D call
+    gl.bindTexture(gl.TEXTURE_2D,atlasTex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlasCanvas);
+    return;
+  }
+
+  // General path: per-cell texSubImage2D for mixed assignments
+  gl.bindTexture(gl.TEXTURE_2D,atlasTex);
+  cellMedia.forEach((m,i)=>{
+    if(!m.loaded)return;
+    const col=i%ATLAS_COLS,row=Math.floor(i/ATLAS_COLS);
+    const ax=col*SLOT_PX,ay=row*SLOT_PX;
+
+    if(m.video&&m.video.readyState>=2){
+      const ct=m.video.currentTime;
+      const last=videoUploadTime.get(m.video);
+      if(last!==undefined&&Math.abs(ct-last)<0.001&&imageUploaded.has(i))return;
+      const dur=m.video.duration||1;
+      const ls=m.startT*dur,le=m.endT*dur;
+      if(ct<ls||ct>=le) m.video.currentTime=m.reverse?le-0.01:ls;
+      m.video.playbackRate=Math.max(0.0625,Math.abs(m.rate));
+      slotCtx.fillStyle='#000';slotCtx.fillRect(0,0,SLOT_PX,SLOT_PX);
+      drawCropFill(slotCtx,m.video,0,0,SLOT_PX,SLOT_PX);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,ax,ay,gl.RGBA,gl.UNSIGNED_BYTE,slotCanvas);
+      videoUploadTime.set(m.video,ct);
+      imageUploaded.add(i);
+    } else if(m.image&&m.image.complete&&!imageUploaded.has(i)){
+      slotCtx.fillStyle='#000';slotCtx.fillRect(0,0,SLOT_PX,SLOT_PX);
+      drawCropFill(slotCtx,m.image,0,0,SLOT_PX,SLOT_PX);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,ax,ay,gl.RGBA,gl.UNSIGNED_BYTE,slotCanvas);
+      imageUploaded.add(i);
+    }
+  });
+}
+
+function loadMediaForCell(cellIdx,file,assignAll){
+  const mime=file.type;
+  const objectURL=URL.createObjectURL(file);
+  const fname=file.name; // store filename for preset recall
+
+  function applyToCell(ci){
+    const m=cellMedia[ci];
+    if(m.video&&!assignAll){m.video.pause();URL.revokeObjectURL(m.video.src);}
+    m.image=null;m.loaded=false;
+    if(mime.startsWith('video/')){
+      const vid=document.createElement('video');
+      vid.src=objectURL;
+      vid.loop=true;vid.muted=true;vid.playsInline=true;
+      vid.play().catch(()=>{});
+      vid._filename=fname; // tag with filename for preset serialisation
+      m.video=vid;m.loaded=true;
+    } else if(mime.startsWith('image/')){
+      const img=new Image();
+      img._filename=fname;
+      img.onload=()=>{m.image=img;m.loaded=true;anyMediaLoaded=true;};
+      img.src=objectURL;
+    }
+  }
+
+  if(assignAll){
+    CELLS.forEach((_,ci)=>applyToCell(ci));
+  } else {
+    applyToCell(cellIdx);
+  }
+  anyMediaLoaded=true;
+}
+
+// ─── CELL PICKING ─────────────────────────────────────────────────────────────
+// Click → find nearest cell centroid in screen space → show overlay
+let currentProjView=null;
+
+function projectToScreen(worldPos){
+  if(!currentProjView)return null;
+  const m=currentProjView;
+  const[x,y,z]=[worldPos[0],worldPos[1],worldPos[2]];
+  const cx=m[0]*x+m[4]*y+m[8]*z+m[12];
+  const cy=m[1]*x+m[5]*y+m[9]*z+m[13];
+  const cw=m[3]*x+m[7]*y+m[11]*z+m[15];
+  if(cw<=0)return null;
+  return[(cx/cw*0.5+0.5)*W, (1-cy/cw*0.5-0.5)*H];
+}
+
+function pickCell(mx,my){
+  let best=-1,bestD=Infinity;
+  const px=mx*devicePixelRatio, py=my*devicePixelRatio;
+  CELLS.forEach((c,i)=>{
+    const sc=projectToScreen(c.world);
+    if(!sc)return;
+    const d=Math.hypot(sc[0]-px,sc[1]-py);
+    const pickR=(c.shell===0?80:60); // seed cell easier to pick
+    if(d<pickR&&d<bestD){bestD=d;best=i;}
+  });
+  return best;
+}
+
+// ─── CELL OVERLAY UI ──────────────────────────────────────────────────────────
+let activeCell=-1;
+
+// Inject overlay HTML
+const overlayEl=document.createElement('div');
+overlayEl.id='cell-overlay';
+overlayEl.style.cssText='display:none;position:absolute;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.28);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:170px';
+overlayEl.innerHTML=`
+  <div id="ov-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:10px;font-family:monospace">cell 0 · shell 0</div>
+  <button id="ov-load" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(210,164,54,0.65);background:none;border:0.5px solid rgba(210,164,54,0.25);border-radius:3px;padding:5px 10px;cursor:pointer;display:block;width:100%;margin-bottom:6px">load video / image</button>
+  <button id="ov-all" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.55);background:none;border:0.5px solid rgba(172,132,50,0.2);border-radius:3px;padding:5px 10px;cursor:pointer;display:none;width:100%;margin-bottom:6px">assign to all cells</button>
+  <button id="ov-clear" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.4);background:none;border:0.5px solid rgba(172,132,50,0.16);border-radius:3px;padding:5px 10px;cursor:pointer;display:block;width:100%;margin-bottom:8px;display:none">clear</button>
+  <div id="ov-controls" style="display:none">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:4px;font-family:monospace">opacity</div>
+    <input type="range" id="ov-alpha" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:8px">
+    <div style="display:flex;gap:4px;margin-bottom:8px">
+      <button id="ov-rev" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">rev</button>
+      <button id="ov-loop" style="font:400 7px monospace;color:rgba(210,164,54,0.8);background:none;border:0.5px solid rgba(210,164,54,0.35);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">loop</button>
+      <button id="ov-gran" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">gran</button>
+    </div>
+    <div id="ov-gran-controls" style="display:none">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">size</div>
+      <input type="range" id="ov-grain-size" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">density</div>
+      <input type="range" id="ov-grain-density" min="0" max="1" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">scatter</div>
+      <input type="range" id="ov-grain-scatter" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">speed</div>
+      <input type="range" id="ov-grain-speed" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">ghost depth</div>
+      <input type="range" id="ov-grain-ghost" min="0" max="1" step="0.01" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:4px">
+    </div>
+  </div>
+  <input type="file" id="ov-file" accept="video/*,image/*" style="display:none">
+  <button id="ov-osc" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:5px 10px;cursor:pointer;display:block;width:100%;margin-bottom:6px">oscillator</button>
+  <div id="ov-osc-controls" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:2px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:4px;font-family:monospace">shape</div>
+    <div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap" id="ov-osc-shapes">
+      <button data-shape="sine"   style="font:400 7px monospace;color:rgba(210,164,54,0.9);background:rgba(210,164,54,0.07);border:0.5px solid rgba(210,164,54,0.45);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sin</button>
+      <button data-shape="square" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sqr</button>
+      <button data-shape="saw"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">saw</button>
+      <button data-shape="tri"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">tri</button>
+      <button data-shape="pulse"  style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">pls</button>
+    </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">freq <span id="ov-osc-freq-val">1.00</span> hz</div>
+    <input type="range" id="ov-osc-freq" min="0.01" max="20" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">amp</div>
+    <input type="range" id="ov-osc-amp" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">phase</div>
+    <input type="range" id="ov-osc-phase" min="0" max="360" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div id="ov-osc-pw-row">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">pulse width</div>
+      <input type="range" id="ov-osc-pw" min="0.01" max="0.99" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:4px">
+    </div>
+  </div>
+  <button id="ov-close" style="position:absolute;top:6px;right:8px;background:none;border:none;color:rgba(150,114,44,0.38);cursor:pointer;font:400 11px monospace">✕</button>
+`;
+document.body.appendChild(overlayEl);
+
+const ovTitle=document.getElementById('ov-title');
+const ovLoad=document.getElementById('ov-load');
+const ovAll=document.getElementById('ov-all');
+const ovClear=document.getElementById('ov-clear');
+const ovCtrl=document.getElementById('ov-controls');
+const ovAlpha=document.getElementById('ov-alpha');
+const ovRev=document.getElementById('ov-rev');
+const ovLoop=document.getElementById('ov-loop');
+const ovFile=document.getElementById('ov-file');
+const ovClose=document.getElementById('ov-close');
+
+function showOverlay(ci,sx,sy){
+  activeCell=ci;
+  const c=CELLS[ci],m=cellMedia[ci];
+  ovTitle.textContent=`cell ${ci} · shell ${c.shell}`;
+  ovClear.style.display=m.loaded?'block':'none';
+  ovAll.style.display=m.loaded?'block':'none';
+  ovCtrl.style.display=m.loaded?'block':'none';
+  if(m.loaded){
+    ovAlpha.value=m.alpha;
+    const ovGran=document.getElementById('ov-gran');
+    const ovGranCtrl=document.getElementById('ov-gran-controls');
+    ovGran.style.color=m.granular?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
+    ovGran.style.borderColor=m.granular?'rgba(210,164,54,0.45)':'rgba(172,132,50,0.18)';
+    ovGranCtrl.style.display=m.granular?'block':'none';
+    document.getElementById('ov-grain-size').value=m.grainSize;
+    document.getElementById('ov-grain-density').value=m.grainDensity;
+    document.getElementById('ov-grain-scatter').value=m.grainScatter;
+    document.getElementById('ov-grain-speed').value=m.grainSpeed;
+    document.getElementById('ov-grain-ghost').value=m.grainGhost||0;
+  }
+  const ox=Math.min(sx+14,window.innerWidth-210);
+  const oy=Math.min(sy-10,window.innerHeight-280);
+  overlayEl.style.left=Math.max(8,ox)+'px';
+  overlayEl.style.top=Math.max(8,oy)+'px';
+  overlayEl.style.display='block';
+  syncOscOverlay(ci);
+}
+function hideOverlay(){overlayEl.style.display='none';activeCell=-1;}
+
+let pendingAssignAll=false;
+ovLoad.addEventListener('click',()=>{pendingAssignAll=false;ovFile.click();});
+ovAll.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  if(!m.loaded)return;
+  CELLS.forEach((_,ci)=>{
+    const tm=cellMedia[ci];
+    if(ci===activeCell)return;
+    tm.video=m.video;
+    tm.image=m.image;
+    tm.loaded=true;
+    tm.alpha=m.alpha;
+    tm.granular=m.granular;
+    tm.grainSize=m.grainSize;
+    tm.grainDensity=m.grainDensity;
+    tm.grainScatter=m.grainScatter;
+    tm.grainSpeed=m.grainSpeed;
+    tm.grainGhost=m.grainGhost||0;
+    imageUploaded.delete(ci);
+  });
+  anyMediaLoaded=true;
+});
+ovFile.addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f||activeCell<0)return;
+  loadMediaForCell(activeCell,f,pendingAssignAll);
+  e.target.value='';
+  setTimeout(()=>showOverlay(activeCell,parseInt(overlayEl.style.left),parseInt(overlayEl.style.top)),300);
+});
+ovClear.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  if(m.video){m.video.pause();URL.revokeObjectURL(m.video.src);}
+  Object.assign(m,{loaded:false,video:null,image:null,startT:0,endT:1,rate:1,reverse:false,alpha:1.0});
+  imageUploaded.delete(activeCell);
+  anyMediaLoaded=cellMedia.some(m=>m.loaded);
+  hideOverlay();
+});
+ovAlpha.addEventListener('input',()=>{if(activeCell>=0)cellMedia[activeCell].alpha=parseFloat(ovAlpha.value);});
+ovRev.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];m.reverse=!m.reverse;
+  if(m.video) m.video.playbackRate=m.reverse?-Math.abs(m.rate):Math.abs(m.rate);
+});
+ovLoop.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  m.endT=m.endT===1?0.5:1;
+});
+
+// Granular toggle
+const ovGran=document.getElementById('ov-gran');
+const ovGranCtrl=document.getElementById('ov-gran-controls');
+ovGran.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  m.granular=!m.granular;
+  ovGran.style.color=m.granular?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
+  ovGran.style.borderColor=m.granular?'rgba(210,164,54,0.45)':'rgba(172,132,50,0.18)';
+  ovGranCtrl.style.display=m.granular?'block':'none';
+});
+document.getElementById('ov-grain-size').addEventListener('input',function(){
+  if(activeCell>=0) cellMedia[activeCell].grainSize=parseFloat(this.value);
+});
+document.getElementById('ov-grain-density').addEventListener('input',function(){
+  if(activeCell>=0) cellMedia[activeCell].grainDensity=parseFloat(this.value);
+});
+document.getElementById('ov-grain-scatter').addEventListener('input',function(){
+  if(activeCell>=0) cellMedia[activeCell].grainScatter=parseFloat(this.value);
+});
+document.getElementById('ov-grain-speed').addEventListener('input',function(){
+  if(activeCell>=0) cellMedia[activeCell].grainSpeed=parseFloat(this.value);
+});
+document.getElementById('ov-grain-ghost').addEventListener('input',function(){
+  if(activeCell>=0) cellMedia[activeCell].grainGhost=parseFloat(this.value);
+});
+ovClose.addEventListener('click',hideOverlay);
+
+// ─── OSCILLATOR OVERLAY ───────────────────────────────────────────────────────
+const ovOscBtn=document.getElementById('ov-osc');
+const ovOscCtrl=document.getElementById('ov-osc-controls');
+const ovOscFreq=document.getElementById('ov-osc-freq');
+const ovOscFreqVal=document.getElementById('ov-osc-freq-val');
+const ovOscAmp=document.getElementById('ov-osc-amp');
+const ovOscPhase=document.getElementById('ov-osc-phase');
+const ovOscPw=document.getElementById('ov-osc-pw');
+const ovOscPwRow=document.getElementById('ov-osc-pw-row');
+
+function syncOscOverlay(ci){
+  const o=cellOsc[ci];
+  ovOscBtn.style.color=o.active?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
+  ovOscBtn.style.borderColor=o.active?'rgba(210,164,54,0.45)':'rgba(172,132,50,0.18)';
+  ovOscBtn.style.background=o.active?'rgba(210,164,54,0.07)':'none';
+  ovOscCtrl.style.display=o.active?'block':'none';
+  ovOscFreq.value=o.freq;
+  ovOscFreqVal.textContent=o.freq.toFixed(2);
+  ovOscAmp.value=o.amp;
+  ovOscPhase.value=o.phase;
+  ovOscPw.value=o.pw;
+  ovOscPwRow.style.display=(o.shape==='square'||o.shape==='pulse')?'block':'none';
+  // Highlight active shape button
+  document.querySelectorAll('#ov-osc-shapes button').forEach(b=>{
+    const active=b.dataset.shape===o.shape;
+    b.style.color=active?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
+    b.style.background=active?'rgba(210,164,54,0.07)':'none';
+    b.style.borderColor=active?'rgba(210,164,54,0.45)':'rgba(172,132,50,0.18)';
+  });
+}
+
+ovOscBtn.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const o=cellOsc[activeCell];
+  o.active=!o.active;
+  syncOscOverlay(activeCell);
+});
+
+document.getElementById('ov-osc-shapes').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-shape]');
+  if(!btn||activeCell<0)return;
+  cellOsc[activeCell].shape=btn.dataset.shape;
+  syncOscOverlay(activeCell);
+});
+
+ovOscFreq.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellOsc[activeCell].freq=parseFloat(this.value);
+  ovOscFreqVal.textContent=parseFloat(this.value).toFixed(2);
+});
+ovOscAmp.addEventListener('input',function(){
+  if(activeCell>=0) cellOsc[activeCell].amp=parseFloat(this.value);
+});
+ovOscPhase.addEventListener('input',function(){
+  if(activeCell>=0) cellOsc[activeCell].phase=parseFloat(this.value);
+});
+ovOscPw.addEventListener('input',function(){
+  if(activeCell>=0) cellOsc[activeCell].pw=parseFloat(this.value);
+});
+
+
+let mouseDownPos=null;
+document.addEventListener('mousedown',e2=>{mouseDownPos=[e2.clientX,e2.clientY];});
+document.addEventListener('click',e=>{
+  if(overlayEl.contains(e.target)||document.getElementById('audio-prompt').contains(e.target))return;
+  // Ignore if this was a drag (moved more than 5px)
+  if(mouseDownPos&&Math.hypot(e.clientX-mouseDownPos[0],e.clientY-mouseDownPos[1])>5)return;
+  if(overlayEl.style.display!=='none'){hideOverlay();return;}
+  const ci=pickCell(e.clientX,e.clientY);
+  if(ci>=0) showOverlay(ci,e.clientX,e.clientY);
+});
+
+// ─── CAMERA ──────────────────────────────────────────────────────────────────
+let camMode='auto';
+// Auto: slow cinematic orbit
+let autoYaw=0,autoPitch=0.18; // slight upward pitch so we look slightly down at colony
+// Manual: trackball
+const quat={
+  id:()=>new Float32Array([0,0,0,1]),
+  mul:(a,b)=>new Float32Array([
+    a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
+    a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],
+    a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
+    a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]
+  ]),
+  fromAA:(ax,ay,az,a)=>{
+    const s=Math.sin(a/2),l=Math.sqrt(ax*ax+ay*ay+az*az)||1;
+    return new Float32Array([ax/l*s,ay/l*s,az/l*s,Math.cos(a/2)]);
+  },
+  toM4:(q)=>{
+    const[x,y,z,w]=q;
+    return new Float32Array([
+      1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,
+      2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,
+      2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,
+      0,0,0,1
+    ]);
+  },
+  norm:(q)=>{const l=Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]);return new Float32Array([q[0]/l,q[1]/l,q[2]/l,q[3]/l]);}
+};
+let rot=quat.id(),vel=[0,0];
+let camZ=22,tCamZ=22;
+let dragging=false,lastM=null;
+
+document.getElementById('btn-auto').addEventListener('click',()=>{
+  camMode='auto';
+  document.getElementById('btn-auto').classList.add('active');
+  document.getElementById('btn-manual').classList.remove('active');
+});
+document.getElementById('btn-manual').addEventListener('click',()=>{
+  camMode='manual';
+  document.getElementById('btn-manual').classList.add('active');
+  document.getElementById('btn-auto').classList.remove('active');
+  vel=[0,0];
+});
+
+function applyDrag(dx,dy){
+  const d=Math.sqrt(dx*dx+dy*dy);
+  if(d<0.1)return;
+  rot=quat.norm(quat.mul(quat.fromAA(-dy,dx,0,d*0.004),rot));
+  vel=[dx*0.6,dy*0.6];
+}
+document.addEventListener('mousedown',e=>{
+  if(document.getElementById('audio-prompt').style.display!=='none')return;
+  // Don't start drag if clicking on UI controls
+  if(e.target.closest('#ui,#audio-switch,#preset-media-panel,#face-overlay'))return;
+  dragging=true;lastM=[e.clientX,e.clientY];vel=[0,0];
+});
+document.addEventListener('mousemove',e=>{
+  if(!dragging||!lastM)return;
+  if(camMode==='manual') applyDrag(e.clientX-lastM[0],e.clientY-lastM[1]);
+  lastM=[e.clientX,e.clientY];
+});
+document.addEventListener('mouseup',()=>{dragging=false;lastM=null;});
+document.addEventListener('wheel',e=>{
+  e.preventDefault();
+  tCamZ=Math.max(3,Math.min(60,tCamZ*(1+e.deltaY*0.001)));
+},{passive:false});
+
+// Touch
+let lastTD=null;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){dragging=true;lastM=[e.touches[0].clientX,e.touches[0].clientY];vel=[0,0];}
+  else if(e.touches.length===2) lastTD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&dragging&&lastM){
+    if(camMode==='manual') applyDrag(e.touches[0].clientX-lastM[0],e.touches[0].clientY-lastM[1]);
+    lastM=[e.touches[0].clientX,e.touches[0].clientY];
+  } else if(e.touches.length===2&&lastTD){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    tCamZ=Math.max(3,Math.min(60,tCamZ*(lastTD/d)));lastTD=d;
+  }
+},{passive:true});
+document.addEventListener('touchend',()=>{dragging=false;lastTD=null;},{passive:true});
+
+// ─── MATRICES ────────────────────────────────────────────────────────────────
+const m4={
+  id:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+  mul:(a,b)=>{const m=new Float32Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)for(let k=0;k<4;k++)m[c*4+r]+=a[k*4+r]*b[c*4+k];return m;},
+  persp:(fov,asp,n,f)=>{const m=new Float32Array(16),t=1/Math.tan(fov/2);m[0]=t/asp;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m;},
+  trans:(x,y,z)=>{const m=m4.id();m[12]=x;m[13]=y;m[14]=z;return m;},
+};
+
+// ─── RECORD ──────────────────────────────────────────────────────────────────
+let recorder=null,recChunks=[];
+document.getElementById('btn-rec').addEventListener('click',()=>{
+  const btn=document.getElementById('btn-rec'),ind=document.getElementById('rec-indicator');
+  if(!recorder||recorder.state==='inactive'){
+    try{
+      const stream=canvas.captureStream(60);
+      recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});
+      recorder.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
+      recorder.onstop=()=>{
+        const blob=new Blob(recChunks,{type:'video/webm'});
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='scree_labyrinth_'+Date.now()+'.webm';a.click();recChunks=[];
+      };
+      recorder.start();btn.classList.add('active');btn.textContent='stop rec';ind.style.display='block';
+    }catch(e){fatal('Rec: '+e.message);}
+  }else{
+    recorder.stop();recorder=null;btn.classList.remove('active');btn.textContent='record';ind.style.display='none';
+  }
+});
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function va(loc,size,buf){
+  if(loc<0)return;
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
+}
+
+let t_=0,idlePhase=0;
+
+function frame(){
+  t_+=0.016;idlePhase+=0.016;
+  camZ+=(tCamZ-camZ)*0.09;
+
+  // OSC nectar + food → presence
+  if(oscConnected && (oscNectar >= 0 || oscFood >= 0)){
+    const n = oscNectar >= 0 ? oscNectar : 0;
+    const f = oscFood   >= 0 ? oscFood   : 0.7;
+    const presenceTarget = Math.min(1, f * 0.6 + n * 0.4);
+    P.presence += (presenceTarget - P.presence) * 0.04;
+    P.presence = Math.max(0, Math.min(1, P.presence));
+    document.getElementById('s-presence').value = P.presence;
+    document.getElementById('v-presence').textContent = P.presence.toFixed(2);
+  }
+
+  // OSC nectar → overallEnergy + transient detection
+  // Drives whole-organism pulse when no local audio analyser
+  if(oscConnected && oscNectar >= 0){
+    const n = oscNectar;
+    overallEnergy += (n - overallEnergy) * 0.08;
+    const delta = n - oscNectarPrev;
+    const THRESH = 0.08;
+    if(delta > THRESH){
+      overallTransient = Math.min(1, (delta - THRESH) * 6.0);
+      // Feed programDensity classifier — sharp nectar spikes = percussive
+      programDensity += (Math.min(1, delta * 10) - programDensity) * 0.05;
+    } else {
+      overallTransient *= 0.80;
+      programDensity  += (0 - programDensity) * 0.008; // slow decay toward washy
+    }
+    oscNectarPrev = n;
+  }
+
+  processAudio();
+  updateColonyState();
+
+  // Camera
+  const asp=W/H;
+  const proj=m4.persp(0.52,asp,0.05,200);
+  let rotM;
+  if(camMode==='auto'){
+    // Cinematic drift — gentle multi-axis orbit, audio speeds it up
+    const spd=0.0006+overallEnergy*0.0018+P.waggle*0.0022;
+    autoYaw+=spd*(1+P.risk*0.6);
+    autoPitch+=spd*0.23*Math.sin(t_*0.07); // slowly nods
+    autoPitch=Math.max(-0.45,Math.min(0.45,autoPitch));
+    const qY=quat.fromAA(0,1,0,autoYaw);
+    const qX=quat.fromAA(1,0,0,autoPitch);
+    rotM=quat.toM4(quat.norm(quat.mul(qX,qY)));
+  } else {
+    if(!dragging&&(Math.abs(vel[0])>0.01||Math.abs(vel[1])>0.01)){
+      applyDrag(vel[0],vel[1]);vel[0]*=0.92;vel[1]*=0.92;
+    }
+    rotM=quat.toM4(rot);
+  }
+
+  const view=m4.trans(0,0,-camZ);
+  const mv=m4.mul(view,rotM);
+  const mvp=m4.mul(proj,mv);
+
+  // ── FEEDBACK PING-PONG ──────────────────────────────────────────────────
+  const rk=P.risk;
+  const useTrails=trailAmount>0.001||echoAmount>0.001;
+
+  if(useTrails){
+    const trailBase=ss3(0.0,1.0,trailAmount)*0.96;
+    const decay=Math.min(0.997, trailBase+ss3(0.2,1.0,rk)*0.06);
+
+    // Render into fbWrite
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fbWrite);
+    gl.viewport(0,0,W,H);
+    gl.disable(gl.DEPTH_TEST);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+
+    // Blit previous frame decayed — this is the background
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO);
+    gl.depthMask(false);
+    if(fbInitialized) blitFB(texRead,decay,rk,echoAmount,t_);
+    else{gl.clearColor(0.007,0.004,0.016,1.0);gl.clear(gl.COLOR_BUFFER_BIT);}
+    gl.depthMask(true);
+  } else {
+    // No trails — render directly to screen with clean clear, no FBO
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,W,H);
+    gl.clearColor(0.007,0.004,0.016,1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    fbInitialized=false; // reset so FBO is clean if trails are re-enabled
+  }
+
+  // Draw scene — active cells (alpha=1) opaque, inactive (alpha=0) transparent over trails
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  if(useTrails){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
+  else{gl.disable(gl.BLEND);}
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);
+
+  // Set shared uniforms
+  gl.useProgram(PP);
+  gl.uniformMatrix4fv(UL.mvp,false,mvp);
+  gl.uniformMatrix4fv(UL.mv,false,mv);
+  gl.uniform1f(UL.time,t_);
+  gl.uniform1f(UL.queen,P.queen);
+  gl.uniform1f(UL.presence,P.presence);
+  gl.uniform1f(UL.risk,P.risk);
+  gl.uniform1f(UL.smoke,P.smoke);
+  gl.uniform1f(UL.maxShell,G.MAX_SHELL);
+  gl.uniform1f(UL.alpha,1.0);
+  gl.uniform1f(UL.trailsActive,useTrails?1.0:0.0);
+  // Program density → transient scale: percussive = big punchy cells, washy = gentle
+  // Range 0.3 (washy) to 1.5 (very percussive)
+  gl.uniform1f(UL.transientScale,0.3+programDensity*1.2);
+  gl.uniform1f(UL.progDensity,programDensity);
+
+  va(AL.pos,3,bPos);
+  va(AL.nor,3,bNor);
+  va(AL.shell,1,bShell);
+  va(AL.cid,1,bCid);
+  va(AL.side,1,bSide);
+  va(AL.wallT,1,bWallT);
+  va(AL.cnorm,3,bCNorm);
+  va(AL.uv,2,bUV);
+
+  // Update atlas FIRST (may rebind texture internally)
+  updateAtlas();
+  currentProjView=mvp; // for cell picking
+
+  // Bind atlas texture on unit 0 — AFTER updateAtlas so it stays bound for draw
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,atlasTex);
+  gl.uniform1i(UL.atlas,0);
+
+  // Draw each cell with its own energy + media state
+  // When trails active: draw back-to-front (outer shells first) so inner cell
+  // geometry composites on top of its own trails — not buried by outer shells.
+  const idle=analyser?null:(Math.sin(idlePhase*0.4)*0.5+0.5)*0.3;
+  const useOsc=oscConnected&&!analyser&&oscCellEnergy.some(v=>v>0.001);
+  // Decay OSC transients each frame
+  if(useOsc) for(let i=0;i<oscCellTransient.length;i++) oscCellTransient[i]*=0.75;
+
+  // ── OSCILLATOR CELLS: inject synthetic energy, bypassing audio ────────────
+  // Runs regardless of audio source — oscillator always wins for its own cell
+  for(let i=0;i<CELLS.length;i++){
+    if(cellOsc[i].active) cellEnergies[i]=oscWave(cellOsc[i],t_);
+  }
+
+  const drawOrder=useTrails
+    ? [...CELLS.keys()].sort((a,b)=>CELLS[b].shell-CELLS[a].shell)
+    : [...CELLS.keys()];
+  drawOrder.forEach(i=>{
+    const active=cellActive[i];
+    // Oscillator cells: energy already written to cellEnergies[i] above
+    const audioE=analyser
+      ? cellEnergies[i]
+      : idle*(0.5+0.5*Math.sin(idlePhase*0.5+i*0.41));
+    const e=cellOsc[i].active
+      ? cellEnergies[i]  // oscillator — already computed
+      : useOsc
+        ? (oscCellEnergy[i]>0.001 ? oscCellEnergy[i] : audioE * 0.3)
+        : audioE;
+    // Transient: use OSC-detected transients when bridge active, else local audio
+    const transient=useOsc
+      ? Math.max(oscCellTransient[i], analyser?cellTransient[i]:0)
+      : (analyser?cellTransient[i]:0.0);
+    const m=cellMedia[i];
+    gl.depthMask(active?true:false);
+    gl.uniform1f(UL.cellEnergy,e);
+    gl.uniform1f(UL.cellTransient,transient);
+    gl.uniform1f(UL.cellMutation,cellMutation[i]);
+    gl.uniform1f(UL.cellActive,active);
+    gl.uniform1f(UL.hasMedia,m.loaded?1.0:0.0);
+    gl.uniform1f(UL.mediaAlpha,m.loaded?m.alpha:0.0);
+    // Granular uniforms
+    gl.uniform1f(UL.granular,m.granular?1.0:0.0);
+    gl.uniform1f(UL.grainSize,m.grainSize);
+    gl.uniform1f(UL.grainDensity,m.grainDensity);
+    gl.uniform1f(UL.grainScatter,m.grainScatter);
+    gl.uniform1f(UL.grainSpeed,m.grainSpeed);
+    gl.uniform1f(UL.grainGhost,m.grainGhost||0.0);
+    const ownS=slotUVArr(i);
+    gl.uniform4f(UL.ownSlot,ownS[0],ownS[1],ownS[2],ownS[3]);
+    gl.uniform4f(UL.granularSrc,ownS[0],ownS[1],ownS[2],ownS[3]); // default: own slot
+    const nbrSlots=CELL_NBR_SLOTS[i];
+    for(let n=0;n<6;n++) gl.uniform4f(UL.nbrSlot[n],nbrSlots[n*4],nbrSlots[n*4+1],nbrSlots[n*4+2],nbrSlots[n*4+3]);
+    gl.uniform1f(UL.nbrCount,Math.min(6,ADJ[i].length));
+    gl.drawArrays(gl.TRIANGLES,i*VERTS_PER_CELL,VERTS_PER_CELL);
+  });
+
+  // ── GRANULAR SCATTER PASS ─────────────────────────────────────────────────
+  // Additive blend — grains add on top of whatever the target cell shows
+  // This means flat video on target cells shows through underneath grains
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE); // additive
+  drawOrder.forEach(i=>{
+    const m=cellMedia[i];
+    if(!m.granular||!m.loaded||m.grainScatter<0.05) return;
+    const srcS=slotUVArr(i);
+    const targets=m.grainScatter>=0.5
+      ? [...CELLS.keys()].filter(ni=>ni!==i)
+      : ADJ[i];
+    targets.forEach(ni=>{
+      if(!cellActive[ni]) return;
+      const isNbr=ADJ[i].includes(ni);
+      const distFade=isNbr?1.0:Math.max(0,1.0-(m.grainScatter-0.5)*1.5);
+      if(distFade<0.05) return;
+      const ownNbrS=slotUVArr(ni);
+      gl.uniform1f(UL.cellActive,1.0);
+      gl.uniform1f(UL.cellEnergy,cellEnergies[ni]||0);
+      gl.uniform1f(UL.cellTransient,0.0);
+      gl.uniform1f(UL.cellMutation,cellMutation[ni]);
+      gl.uniform1f(UL.hasMedia,1.0);
+      gl.uniform1f(UL.mediaAlpha,m.alpha*m.grainScatter*distFade*0.7);
+      gl.uniform1f(UL.granular,1.0);
+      gl.uniform1f(UL.grainSize,m.grainSize);
+      gl.uniform1f(UL.grainDensity,m.grainDensity*(isNbr?0.7:0.4));
+      gl.uniform1f(UL.grainScatter,m.grainScatter);
+      gl.uniform1f(UL.grainSpeed,m.grainSpeed);
+      gl.uniform1f(UL.grainGhost,0.0); // no ghost on scatter targets
+      gl.uniform4f(UL.ownSlot,ownNbrS[0],ownNbrS[1],ownNbrS[2],ownNbrS[3]);
+      gl.uniform4f(UL.granularSrc,srcS[0],srcS[1],srcS[2],srcS[3]);
+      gl.uniform1f(UL.nbrCount,0.0);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES,ni*VERTS_PER_CELL,VERTS_PER_CELL);
+    });
+  });
+  gl.depthMask(true);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); // restore
+
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+
+  if(useTrails){
+    // Blit fbWrite to screen (no decay)
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,W,H);
+    gl.disable(gl.DEPTH_TEST);
+    gl.blendFunc(gl.ONE,gl.ZERO);
+    blitFB(texWrite,1.0,0.0,0.0,0.0);
+    // Swap buffers
+    let _t=fbRead;fbRead=fbWrite;fbWrite=_t;
+    _t=texRead;texRead=texWrite;texWrite=_t;
+    fbInitialized=true;
+  }
+
+  // Status
+  if(analyser){
+    const s=P.risk<0.3?'stable':P.risk<0.6?'elevated':P.risk<0.8?'critical':'deviant';
+    document.getElementById('status').textContent=s;
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+}catch(e){fatal('Init: '+(e&&e.message||String(e))+'\n'+(e&&e.stack||''));}
+</script>
+</body>
+</html>

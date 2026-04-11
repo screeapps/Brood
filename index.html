@@ -431,13 +431,10 @@ document.getElementById('preset-media-close').addEventListener('click',()=>{
 let audioCtxRef=null; // track current AudioContext for cleanup
 
 function initAudioSwitch(source){
-  // Close existing context if any
   if(audioCtxRef&&audioCtxRef.state!=='closed'){
     audioCtxRef.close().catch(()=>{});
   }
-  // Reset analyser so processAudio skips until new one is ready
   analyser=null;fftData=null;
-  // Small delay to let context close
   setTimeout(()=>{
     const ctx=new AudioContext();
     audioCtxRef=ctx;
@@ -446,17 +443,18 @@ function initAudioSwitch(source){
     analyser.smoothingTimeConstant=0.55;
     fftData=new Uint8Array(analyser.frequencyBinCount);
     if(source.stream){
+      ctx.resume().catch(()=>{});
       ctx.createMediaStreamSource(source.stream).connect(analyser);
-      // Connect to destination via zero-gain node so context stays active
-      // without routing mic audio to speakers
       const silencer=ctx.createGain();
       silencer.gain.value=0;
       analyser.connect(silencer);
       silencer.connect(ctx.destination);
       audioSourceInfo={type:'mic',label:'microphone'};
     } else {
-      const s=ctx.createBufferSource();s.buffer=source.buf;s.loop=true;s.start(0);
-      s.connect(analyser);analyser.connect(ctx.destination);
+      ctx.resume().then(()=>{
+        const s=ctx.createBufferSource();s.buffer=source.buf;s.loop=true;s.start(0);
+        s.connect(analyser);analyser.connect(ctx.destination);
+      }).catch(()=>{});
       audioSourceInfo={type:'file',label:source.label||'audio file'};
     }
     document.getElementById('status').textContent=audioSourceInfo.label;
@@ -1387,8 +1385,6 @@ let overallEnergy=0;
 let audioSourceInfo={type:'none',label:'no audio'}; // tracks current source for preset save
 
 function initAudio(src){
-  // Accept a pre-created AudioContext (from file handler, already resumed)
-  // or create a fresh one (for mic, which is always inside a user gesture)
   const ctx=src.ctx||new AudioContext();
   analyser=ctx.createAnalyser();
   analyser.fftSize=512;
@@ -1396,13 +1392,15 @@ function initAudio(src){
   fftData=new Uint8Array(analyser.frequencyBinCount);
   if(src.stream){
     ctx.createMediaStreamSource(src.stream).connect(analyser);
-    // Silencer keeps context alive without routing mic to speakers
     const sil=ctx.createGain();sil.gain.value=0;
     analyser.connect(sil);sil.connect(ctx.destination);
     audioSourceInfo={type:'mic',label:'microphone'};
+    ctx.resume().catch(()=>{});
   } else {
-    const s=ctx.createBufferSource();s.buffer=src.buf;s.loop=true;s.start(0);
-    s.connect(analyser);analyser.connect(ctx.destination);
+    ctx.resume().then(()=>{
+      const s=ctx.createBufferSource();s.buffer=src.buf;s.loop=true;s.start(0);
+      s.connect(analyser);analyser.connect(ctx.destination);
+    }).catch(()=>{});
     audioSourceInfo={type:'file',label:src.label||'audio file'};
   }
   document.getElementById('audio-prompt').style.display='none';

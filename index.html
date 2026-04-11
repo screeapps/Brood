@@ -482,11 +482,13 @@ document.getElementById('asw-file').addEventListener('click',()=>
 );
 document.getElementById('asw-file-input').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  const ab=await f.arrayBuffer();
-  const ctx2=new AudioContext();
-  const buf=await ctx2.decodeAudioData(ab);
-  // Need a fresh context — decodeAudioData consumed this one
-  initAudioSwitch({buf,label:f.name.slice(0,22)});
+  try{
+    const ctx2=new AudioContext();
+    await ctx2.resume();
+    const ab=await f.arrayBuffer();
+    const buf=await new Promise((res,rej)=>ctx2.decodeAudioData(ab,res,rej));
+    initAudioSwitch({buf,label:f.name.slice(0,22)});
+  }catch(err){fatal('Audio file: '+err.message);}
   e.target.value='';
 });
 
@@ -1385,13 +1387,18 @@ let overallEnergy=0;
 let audioSourceInfo={type:'none',label:'no audio'}; // tracks current source for preset save
 
 function initAudio(src){
-  const ctx=new AudioContext();
+  // Accept a pre-created AudioContext (from file handler, already resumed)
+  // or create a fresh one (for mic, which is always inside a user gesture)
+  const ctx=src.ctx||new AudioContext();
   analyser=ctx.createAnalyser();
   analyser.fftSize=512;
   analyser.smoothingTimeConstant=0.55;
   fftData=new Uint8Array(analyser.frequencyBinCount);
   if(src.stream){
     ctx.createMediaStreamSource(src.stream).connect(analyser);
+    // Silencer keeps context alive without routing mic to speakers
+    const sil=ctx.createGain();sil.gain.value=0;
+    analyser.connect(sil);sil.connect(ctx.destination);
     audioSourceInfo={type:'mic',label:'microphone'};
   } else {
     const s=ctx.createBufferSource();s.buffer=src.buf;s.loop=true;s.start(0);
@@ -1464,11 +1471,17 @@ document.getElementById('btn-mic').addEventListener('click',async()=>{
 document.getElementById('btn-file').addEventListener('click',()=>document.getElementById('file-input').click());
 document.getElementById('file-input').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  const ab=await f.arrayBuffer();
-  const ctx=new AudioContext();
-  const buf=await ctx.decodeAudioData(ab);
-  initAudio({buf});
-  document.getElementById('status').textContent=f.name.slice(0,26);
+  try{
+    // Safari iOS: must resume a pre-existing AudioContext rather than create a new one
+    // Creating AudioContext outside a user gesture fails silently on iOS
+    const ctx=new AudioContext();
+    await ctx.resume();
+    const ab=await f.arrayBuffer();
+    // Safari iOS: decodeAudioData with promise form is more reliable than callback
+    const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));
+    initAudio({buf,label:f.name.slice(0,26),ctx});
+    document.getElementById('status').textContent=f.name.slice(0,26);
+  }catch(err){fatal('Audio file: '+err.message);}
 });
 document.getElementById('btn-skip').addEventListener('click',()=>{
   document.getElementById('audio-prompt').style.display='none';

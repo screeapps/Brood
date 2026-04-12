@@ -1361,6 +1361,10 @@ const BROOD_TYPE_EMPTY=0, BROOD_TYPE_OSC=1, BROOD_TYPE_LFO=2,
       BROOD_TYPE_DELAY=3, BROOD_TYPE_REVERB=4, BROOD_TYPE_MEDIA=5;
 const broodCellType = new Int32Array(CELLS.length).fill(0);
 
+// Internal BROOD routing — array of {src, dst, weight}
+let broodRoutes = [];
+let broodRouteSrc = -1; // selected source cell in routing mode
+
 // Per-BROOD-cell module state (for internally assigned cells)
 const broodCellOsc = Array.from({length: CELLS.length}, () => ({
   active:false, freq:1.0, shape:'sine', amp:1.0, phase:0, pw:0.5, _phase:0
@@ -2161,7 +2165,11 @@ const routingPanel = document.createElement('div');
 routingPanel.id = 'routing-panel';
 routingPanel.style.cssText = 'display:block;position:absolute;top:50px;left:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:300px';
 routingPanel.innerHTML = `
-  <div style="font-size:11px;letter-spacing:0.18em;color:rgba(220,178,70,0.92);text-transform:uppercase;margin-bottom:6px;font-family:monospace">swarm → brood routing</div>
+  <div style="font-size:11px;letter-spacing:0.18em;color:rgba(220,178,70,0.92);text-transform:uppercase;margin-bottom:6px;font-family:monospace">routing</div>
+  <div style="display:flex;gap:4px;margin-bottom:10px">
+    <button id="rp-mode-swarm" style="font:400 8px monospace;letter-spacing:0.1em;text-transform:uppercase;color:rgba(210,164,54,0.9);background:rgba(210,164,54,0.07);border:0.5px solid rgba(210,164,54,0.45);border-radius:3px;padding:4px 8px;cursor:pointer;flex:1">swarm→brood</button>
+    <button id="rp-mode-internal" style="font:400 8px monospace;letter-spacing:0.1em;text-transform:uppercase;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:4px 8px;cursor:pointer;flex:1">internal</button>
+  </div>
   <div style="font-size:9px;letter-spacing:0.1em;color:rgba(200,158,62,0.70);text-transform:uppercase;margin-bottom:12px;font-family:monospace">select swarm cell · then click brood cells</div>
   <div id="rp-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px"></div>
   <div id="rp-info" style="font-size:9px;color:rgba(210,170,65,0.85);font-family:monospace;margin-bottom:12px;min-height:18px;line-height:1.5"></div>
@@ -2185,6 +2193,11 @@ routingPanel.innerHTML = `
     <span id="rp-spread-val" style="font:400 9px monospace;color:rgba(172,132,50,0.55);min-width:28px">1.00</span>
   </div>
   <div style="display:flex;gap:8px">
+    <div id="rp-internal-controls" style="display:none;margin-bottom:8px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">weight <span id="rp-weight-val">1.00</span></div>
+      <input type="range" id="rp-weight" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:8px">
+      <button id="rp-clear-routes" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(180,140,52,0.70);background:none;border:0.5px solid rgba(150,114,44,0.28);border-radius:4px;padding:5px 10px;cursor:pointer;width:100%;margin-bottom:6px">clear all routes</button>
+    </div>
     <button id="rp-clear" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.88);background:none;border:0.5px solid rgba(180,140,50,0.40);border-radius:4px;padding:6px 14px;cursor:pointer;flex:1">clear mapping</button>
     <button id="rp-clearall" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(180,140,52,0.70);background:none;border:0.5px solid rgba(150,114,44,0.28);border-radius:4px;padding:6px 14px;cursor:pointer;flex:1">clear all</button>
   </div>
@@ -2390,6 +2403,46 @@ inspectorEl.innerHTML = `
   </div>
 `;
 document.body.appendChild(inspectorEl);
+
+// Routing mode state
+let routingMode = 'swarm'; // 'swarm' or 'internal'
+
+document.getElementById('rp-mode-swarm').addEventListener('click', () => {
+  routingMode = 'swarm';
+  broodRouteSrc = -1;
+  document.getElementById('rp-mode-swarm').style.color = 'rgba(210,164,54,0.9)';
+  document.getElementById('rp-mode-swarm').style.background = 'rgba(210,164,54,0.07)';
+  document.getElementById('rp-mode-swarm').style.border = '0.5px solid rgba(210,164,54,0.45)';
+  document.getElementById('rp-mode-internal').style.color = 'rgba(172,132,50,0.5)';
+  document.getElementById('rp-mode-internal').style.background = 'none';
+  document.getElementById('rp-mode-internal').style.border = '0.5px solid rgba(172,132,50,0.18)';
+  document.getElementById('rp-internal-controls').style.display = 'none';
+  document.getElementById('rp-grid').style.display = 'grid';
+  document.getElementById('rp-info').textContent = '';
+});
+document.getElementById('rp-mode-internal').addEventListener('click', () => {
+  routingMode = 'internal';
+  selectedSwarmCell = -1;
+  broodRouteSrc = -1;
+  document.getElementById('rp-mode-internal').style.color = 'rgba(210,164,54,0.9)';
+  document.getElementById('rp-mode-internal').style.background = 'rgba(210,164,54,0.07)';
+  document.getElementById('rp-mode-internal').style.border = '0.5px solid rgba(210,164,54,0.45)';
+  document.getElementById('rp-mode-swarm').style.color = 'rgba(172,132,50,0.5)';
+  document.getElementById('rp-mode-swarm').style.background = 'none';
+  document.getElementById('rp-mode-swarm').style.border = '0.5px solid rgba(172,132,50,0.18)';
+  document.getElementById('rp-internal-controls').style.display = 'block';
+  document.getElementById('rp-grid').style.display = 'none';
+  document.getElementById('rp-info').textContent = 'click source cell, then destination';
+});
+document.getElementById('rp-weight').addEventListener('input', function() {
+  document.getElementById('rp-weight-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('rp-clear-routes').addEventListener('click', e => {
+  e.stopPropagation();
+  broodRoutes = [];
+  broodRouteSrc = -1;
+  document.getElementById('rp-info').textContent = 'all routes cleared';
+});
 
 document.getElementById('rp-clear').addEventListener('click', e => {
   e.stopPropagation();
@@ -2767,7 +2820,31 @@ document.addEventListener('click',e=>{
   // Ignore if this was a drag (moved more than 5px)
   if(mouseDownPos&&Math.hypot(e.clientX-mouseDownPos[0],e.clientY-mouseDownPos[1])>5)return;
 
-  // Routing mode: assign clicked BROOD cell to selected SWARM cell
+  // Internal routing mode
+  if(showCellNumbers && routingMode === 'internal') {
+    const ci = pickCell(e.clientX, e.clientY);
+    if(ci >= 0) {
+      if(broodRouteSrc < 0) {
+        broodRouteSrc = ci;
+        showInspector(ci);
+        document.getElementById('rp-info').textContent = 'src: cell ' + ci + ' → click destination';
+      } else if(ci !== broodRouteSrc) {
+        const weight = parseFloat(document.getElementById('rp-weight').value);
+        const existing = broodRoutes.findIndex(r => r.src===broodRouteSrc && r.dst===ci);
+        if(existing >= 0) {
+          broodRoutes.splice(existing, 1);
+          document.getElementById('rp-info').textContent = 'route removed';
+        } else {
+          broodRoutes.push({src:broodRouteSrc, dst:ci, weight});
+          document.getElementById('rp-info').textContent = 'route: ' + broodRouteSrc + ' → ' + ci + ' (' + weight.toFixed(2) + ')';
+        }
+        broodRouteSrc = -1;
+      }
+    }
+    return;
+  }
+
+  // SWARM routing mode: assign clicked BROOD cell to selected SWARM cell
   if(showCellNumbers && selectedSwarmCell >= 0) {
     const ci = pickCell(e.clientX, e.clientY);
     if(ci >= 0) {
@@ -2776,7 +2853,6 @@ document.addEventListener('click',e=>{
       const idx = arr.indexOf(ci);
       if(idx >= 0) arr.splice(idx, 1); // toggle off
       else arr.push(ci);               // toggle on
-      // If empty after removal, revert to null (default cluster)
       if(arr.length === 0) swarmToBrood[selectedSwarmCell] = null;
       rebuildBroodToSwarm();
       refreshRoutingPanel();
@@ -3133,6 +3209,39 @@ function frame(){
     lfoVal[s] = lfoWave(cellLfo[s], dt);
   }
 
+  // ── INTERNAL ROUTE SIGNAL FLOW ───────────────────────────────────────────────
+  // Apply broodRoutes: src cell output → dst cell input, weighted
+  for(let ri=0;ri<broodRoutes.length;ri++){
+    const {src:s, dst:d, weight:w} = broodRoutes[ri];
+    if(!cellActive[s]||!cellActive[d]) continue;
+    const stype = broodCellType[s];
+    let signal = 0;
+    // Source output depends on type
+    if(stype===BROOD_TYPE_OSC){
+      const o=broodCellOsc[s];
+      if(o.active) signal=oscWave(o,0)*o.amp; // peek without advancing phase
+    } else if(stype===BROOD_TYPE_LFO){
+      const l=broodCellLfo[s];
+      if(l.active) signal=(broodLfoPush[s]+Math.abs(broodLfoColor[s]))*0.5;
+    } else {
+      signal=cellEnergies[s]; // default: energy
+    }
+    signal*=w;
+    // Destination receives signal based on its type
+    const dtype=broodCellType[d];
+    if(dtype===BROOD_TYPE_MEDIA||dtype===BROOD_TYPE_EMPTY){
+      cellEnergies[d]=Math.min(1,cellEnergies[d]+signal*0.6);
+    } else if(dtype===BROOD_TYPE_DELAY){
+      // Signal into delay boosts trail
+      const dd=broodCellDelay[d];
+      _oscTrail=Math.max(_oscTrail,signal*dd.mix*0.8);
+    } else if(dtype===BROOD_TYPE_REVERB){
+      _oscEcho=Math.max(_oscEcho,signal*broodCellReverb[d].wet*0.8);
+    } else if(dtype===BROOD_TYPE_LFO){
+      broodLfoPush[d]=Math.min(1,broodLfoPush[d]+signal*0.5);
+    }
+  }
+
   // ── BROOD-INTERNAL CELL PROCESSING ─────────────────────────────────────────
   // OSC cells → drive cellEnergies directly
   for(let i=0;i<CELLS.length;i++){
@@ -3393,6 +3502,73 @@ function drawCellLabels() {
     return;
   }
 
+  // Draw internal routing lines
+  if(showCellNumbers && broodRoutes.length > 0){
+    const lw=labelCanvas.width, lh=labelCanvas.height;
+    const pr=devicePixelRatio;
+    const W2=lw/2, H2=lh/2;
+    // Project 3D cell centre to screen
+    function projectCell(ci){
+      const p=CELLS[ci].pos;
+      const m=currentRotM;
+      // Apply rotation
+      const x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2];
+      const y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2];
+      const z=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]-camZ;
+      if(z>=-0.1) return null; // behind camera
+      const fov=1/Math.tan(0.26);
+      const asp=lw/lh;
+      const sx=W2+(x/(-z))*fov*(lh/2);
+      const sy=H2-(y/(-z))*fov*(lh/2);
+      return[sx,sy,-z];
+    }
+    broodRoutes.forEach(r=>{
+      const sp=projectCell(r.src), dp=projectCell(r.dst);
+      if(!sp||!dp) return;
+      const alpha=0.3+r.weight*0.6;
+      // Colour by src type
+      const stype=broodCellType[r.src];
+      const col = stype===BROOD_TYPE_OSC?'210,164,54':
+                  stype===BROOD_TYPE_LFO?'120,200,255':
+                  stype===BROOD_TYPE_DELAY?'200,120,255':'172,132,50';
+      labelCtx.beginPath();
+      labelCtx.moveTo(sp[0],sp[1]);
+      labelCtx.lineTo(dp[0],dp[1]);
+      labelCtx.strokeStyle=`rgba(${col},${alpha})`;
+      labelCtx.lineWidth=(1+r.weight)*pr;
+      labelCtx.stroke();
+      // Arrow head at destination
+      const ang=Math.atan2(dp[1]-sp[1],dp[0]-sp[0]);
+      const al=8*pr;
+      labelCtx.beginPath();
+      labelCtx.moveTo(dp[0],dp[1]);
+      labelCtx.lineTo(dp[0]-al*Math.cos(ang-0.4),dp[1]-al*Math.sin(ang-0.4));
+      labelCtx.lineTo(dp[0]-al*Math.cos(ang+0.4),dp[1]-al*Math.sin(ang+0.4));
+      labelCtx.closePath();
+      labelCtx.fillStyle=`rgba(${col},${alpha})`;
+      labelCtx.fill();
+      // Highlight pending source
+      if(r.src===broodRouteSrc){
+        labelCtx.beginPath();
+        labelCtx.arc(sp[0],sp[1],6*pr,0,Math.PI*2);
+        labelCtx.strokeStyle=`rgba(210,164,54,0.8)`;
+        labelCtx.lineWidth=pr;
+        labelCtx.stroke();
+      }
+    });
+    // Highlight pending source cell
+    if(broodRouteSrc>=0){
+      const sp=projectCell(broodRouteSrc);
+      if(sp){
+        labelCtx.beginPath();
+        labelCtx.arc(sp[0],sp[1],8*pr,0,Math.PI*2);
+        labelCtx.strokeStyle='rgba(210,220,80,0.9)';
+        labelCtx.lineWidth=1.5*pr;
+        labelCtx.stroke();
+      }
+    }
+  }
+
   const m = currentRotM;
 
   // Shell/peel indicator — always show when not at full shell
@@ -3555,9 +3731,11 @@ function showInspector(ci) {
     document.getElementById('ins-lfo-rate').value = l.rate;
     document.getElementById('ins-lfo-rate-val').textContent = l.rate.toFixed(2);
     document.getElementById('ins-lfo-depth').value = l.depth;
-    document.getElementById('ins-lfo-face').value = swarmSpatialFace[swarmIdx];
-    document.getElementById('ins-lfo-spread').value = swarmSpatialSpread[swarmIdx];
-    document.getElementById('ins-lfo-spread-val').textContent = swarmSpatialSpread[swarmIdx].toFixed(2);
+    const _face = swarmIdx >= 0 ? swarmSpatialFace[swarmIdx] : 0;
+    const _spread = swarmIdx >= 0 ? swarmSpatialSpread[swarmIdx] : 1.0;
+    document.getElementById('ins-lfo-face').value = _face;
+    document.getElementById('ins-lfo-spread').value = _spread;
+    document.getElementById('ins-lfo-spread-val').textContent = _spread.toFixed(2);
     document.querySelectorAll('#ins-lfo-shapes button').forEach(b => {
       const sel = b.dataset.shape===l.shape;
       b.style.color = sel ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';

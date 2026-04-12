@@ -2247,7 +2247,7 @@ function refreshRoutingPanel() {
 
 const inspectorEl = document.createElement('div');
 inspectorEl.id = 'inspector';
-inspectorEl.style.cssText = 'display:block;position:absolute;top:50px;right:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:200px;max-height:90vh;overflow-y:auto';
+inspectorEl.style.cssText = 'display:block;position:absolute;top:50px;right:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:220px;max-height:90vh;overflow-y:auto';
 inspectorEl.innerHTML = `
   <div id="ins-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:8px;font-family:monospace">no cell selected</div>
   <div id="ins-types" style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px">
@@ -2606,7 +2606,7 @@ ovFile.addEventListener('change',e=>{
   const poll=()=>{
     attempts++;
     if(cellMedia[ci].loaded||attempts>40){
-      if(activeCell===ci) showOverlay(ci,ox,oy);
+      if(inspectorCell===ci) showInspector(ci);
     } else {
       setTimeout(poll,100);
     }
@@ -2763,6 +2763,7 @@ document.addEventListener('mousedown',e2=>{mouseDownPos=[e2.clientX,e2.clientY];
 document.addEventListener('click',e=>{
   if(overlayEl.contains(e.target)||document.getElementById('audio-prompt').contains(e.target))return;
   if(routingPanel.contains(e.target))return;
+  if(inspectorEl.contains(e.target))return;
   // Ignore if this was a drag (moved more than 5px)
   if(mouseDownPos&&Math.hypot(e.clientX-mouseDownPos[0],e.clientY-mouseDownPos[1])>5)return;
 
@@ -2783,9 +2784,8 @@ document.addEventListener('click',e=>{
     return;
   }
 
-  if(overlayEl.style.display!=='none'){hideOverlay();return;}
   const ci=pickCell(e.clientX,e.clientY);
-  if(ci>=0) showOverlay(ci,e.clientX,e.clientY);
+  if(ci>=0) showInspector(ci);
 });
 
 // ─── CAMERA ──────────────────────────────────────────────────────────────────

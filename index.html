@@ -5,44 +5,45 @@
 <title>SCREE LABYRINTH</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#02010a;overflow:hidden;font-family:monospace;color:rgba(185,148,62,0.7)}
+html,body{width:100%;height:100%;background:#02010a;overflow:hidden;font-family:monospace;color:rgba(210,172,80,0.9)}
 canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
-#wm{position:absolute;top:18px;left:22px;font-size:8px;letter-spacing:0.38em;color:rgba(172,132,50,0.22);text-transform:uppercase;pointer-events:none;z-index:10}
-#status{position:absolute;top:18px;right:22px;z-index:10;font-size:8px;letter-spacing:0.14em;color:rgba(150,114,44,0.25);text-transform:uppercase;pointer-events:none;text-align:right;line-height:1.9}
+#wm{position:absolute;top:18px;left:22px;font-size:8px;letter-spacing:0.38em;color:rgba(172,132,50,0.45);text-transform:uppercase;pointer-events:none;z-index:10}
+#status{position:absolute;top:18px;right:22px;z-index:10;font-size:8px;letter-spacing:0.14em;color:rgba(190,150,55,0.60);text-transform:uppercase;pointer-events:none;text-align:right;line-height:1.9}
 #ui{position:absolute;bottom:0;left:0;right:0;padding:18px 24px 22px;background:linear-gradient(transparent,rgba(2,1,8,0.97) 35%);display:flex;align-items:flex-end;pointer-events:none;z-index:10}
 #params{display:flex;gap:14px;align-items:flex-end;pointer-events:all;padding-bottom:2px;flex:1;overflow-x:auto}
 .ctrl{display:flex;flex-direction:column;gap:7px;align-items:center;min-width:68px}
-.ctrl label{font-size:9px;letter-spacing:0.16em;color:rgba(172,132,50,0.45);text-transform:uppercase}
-.ctrl input[type=range]{-webkit-appearance:none;width:68px;height:2px;background:rgba(155,116,40,0.18);border-radius:1px;outline:none;cursor:pointer}
-.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.88);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.3)}
-.ctrl .val{font-size:10px;color:rgba(198,155,65,0.52)}
+.ctrl label{font-size:9px;letter-spacing:0.16em;color:rgba(200,158,62,0.80);text-transform:uppercase}
+.ctrl input[type=range]{-webkit-appearance:none;width:68px;height:2px;background:rgba(155,116,40,0.28);border-radius:1px;outline:none;cursor:pointer}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.95);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.4)}
+.ctrl .val{font-size:10px;color:rgba(220,175,72,0.85)}
 #controls{padding-left:28px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:all;flex-shrink:0}
 #ctrl-row{display:flex;gap:8px;align-items:center}
 #preset-row{display:flex;gap:6px;align-items:center}
-.btn{font:400 8.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(172,132,50,0.48);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:6px 12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
-.btn:hover{color:rgba(210,164,54,0.9);border-color:rgba(210,164,54,0.42)}
-.btn.active{color:rgba(210,164,54,0.88);border-color:rgba(210,164,54,0.45);background:rgba(210,164,54,0.07)}
-.btn.rec{color:rgba(200,60,40,0.55);border-color:rgba(200,60,40,0.22)}
-.btn.rec.active{color:rgba(220,80,50,0.9);border-color:rgba(220,80,50,0.45);background:rgba(220,80,50,0.09)}
+.btn{font:400 8.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(200,158,62,0.80);background:none;border:0.5px solid rgba(172,132,50,0.35);border-radius:3px;padding:6px 12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.btn:hover{color:rgba(230,185,70,1.0);border-color:rgba(210,164,54,0.65);background:rgba(210,164,54,0.07)}
+.btn.active{color:rgba(230,185,70,0.98);border-color:rgba(210,164,54,0.65);background:rgba(210,164,54,0.09)}
+.btn.rec{color:rgba(200,60,40,0.75);border-color:rgba(200,60,40,0.35)}
+.btn.rec.active{color:rgba(220,80,50,0.95);border-color:rgba(220,80,50,0.55);background:rgba(220,80,50,0.09)}
 .btn.sml{font-size:7.5px;padding:4px 9px}
-#preset-label{font-size:7.5px;letter-spacing:0.12em;color:rgba(150,114,44,0.35);text-transform:uppercase}
-select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3,2,10,0.9);color:rgba(190,152,60,0.7);border:0.5px solid rgba(160,118,42,0.22);border-radius:3px;padding:4px 8px;cursor:pointer;text-transform:uppercase}
-#rec-indicator{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:0.18em;color:rgba(220,60,40,0.8);text-transform:uppercase;display:none;animation:rp 1s ease-in-out infinite;z-index:20}
+#preset-label{font-size:7.5px;letter-spacing:0.12em;color:rgba(180,140,52,0.65);text-transform:uppercase}
+select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3,2,10,0.9);color:rgba(210,170,68,0.88);border:0.5px solid rgba(180,140,50,0.38);border-radius:3px;padding:4px 8px;cursor:pointer;text-transform:uppercase}
+#rec-indicator{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:0.18em;color:rgba(220,60,40,0.9);text-transform:uppercase;display:none;animation:rp 1s ease-in-out infinite;z-index:20}
 @keyframes rp{0%,100%{opacity:0.4}50%{opacity:1}}
 #audio-prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:all;z-index:30}
-#audio-prompt p{font-size:9.5px;letter-spacing:0.18em;color:rgba(172,132,50,0.38);text-transform:uppercase;margin-bottom:16px;line-height:2}
-.big-btn{font:400 8.5px monospace;letter-spacing:0.2em;text-transform:uppercase;color:rgba(210,164,54,0.62);background:none;border:0.5px solid rgba(210,164,54,0.22);border-radius:4px;padding:10px 24px;cursor:pointer;display:block;width:100%;margin-bottom:8px;transition:all 0.2s}
-.big-btn:hover{color:rgba(210,164,54,1);border-color:rgba(210,164,54,0.52);background:rgba(210,164,54,0.05)}
+#audio-prompt p{font-size:9.5px;letter-spacing:0.18em;color:rgba(200,158,62,0.70);text-transform:uppercase;margin-bottom:16px;line-height:2}
+.big-btn{font:400 8.5px monospace;letter-spacing:0.2em;text-transform:uppercase;color:rgba(210,164,54,0.85);background:none;border:0.5px solid rgba(210,164,54,0.35);border-radius:4px;padding:10px 24px;cursor:pointer;display:block;width:100%;margin-bottom:8px;transition:all 0.2s}
+.big-btn:hover{color:rgba(230,185,70,1.0);border-color:rgba(210,164,54,0.65);background:rgba(210,164,54,0.06)}
 #sens-wide{display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:all;flex:1;min-width:120px}
-#sens-wide label{font-size:9px;letter-spacing:0.16em;color:rgba(172,132,50,0.45);text-transform:uppercase}
-#s-gain-big{-webkit-appearance:none;width:100%;height:2px;background:rgba(155,116,40,0.18);border-radius:1px;outline:none;cursor:pointer}
-#s-gain-big::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.88);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.3)}
-#sens-wide .val{font-size:10px;color:rgba(198,155,65,0.52)}
-#err{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#c84;font-size:10px;line-height:1.8;max-width:540px;display:none;background:rgba(0,0,0,0.94);padding:20px;border:0.5px solid rgba(180,120,40,0.25);white-space:pre-wrap;z-index:100}
+#sens-wide label{font-size:9px;letter-spacing:0.16em;color:rgba(200,158,62,0.80);text-transform:uppercase}
+#s-gain-big{-webkit-appearance:none;width:100%;height:2px;background:rgba(155,116,40,0.28);border-radius:1px;outline:none;cursor:pointer}
+#s-gain-big::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:rgba(210,164,54,0.95);cursor:pointer;box-shadow:0 0 4px rgba(210,164,54,0.4)}
+#sens-wide .val{font-size:10px;color:rgba(220,175,72,0.85)}
+#err{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#e8a830;font-size:10px;line-height:1.8;max-width:540px;display:none;background:rgba(0,0,0,0.94);padding:20px;border:0.5px solid rgba(180,120,40,0.40);white-space:pre-wrap;z-index:100}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<canvas id="label-canvas" style="display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
 <div id="wm">scree labyrinth</div>
 <div id="status">no audio</div>
 <div id="rec-indicator">● recording</div>
@@ -64,6 +65,9 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
     <div class="ctrl"><label>Waggle</label>
       <input type="range" id="s-waggle" min="0" max="1" step="0.01" value="0.2">
       <span class="val" id="v-waggle">0.20</span></div>
+    <div class="ctrl"><label>Foraging</label>
+      <input type="range" id="s-foraging" min="0" max="1" step="0.01" value="0.5">
+      <span class="val" id="v-foraging">0.50</span></div>
     <div class="ctrl"><label>Density</label>
       <input type="range" id="s-density" min="0" max="1" step="0.01" value="0.85">
       <span class="val" id="v-density">0.85</span></div>
@@ -79,9 +83,9 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
     <div class="ctrl"><label>Trails</label>
       <input type="range" id="s-trail" min="0" max="1" step="0.01" value="0">
       <span class="val" id="v-trail">0.00</span></div>
-    <div class="ctrl"><label>Echo</label>
-      <input type="range" id="s-echo" min="0" max="1" step="0.01" value="0">
-      <span class="val" id="v-echo">0.00</span></div>
+    <div class="ctrl"><label>Reverb</label>
+      <input type="range" id="s-reverb" min="0" max="1" step="0.01" value="0">
+      <span class="val" id="v-reverb">0.00</span></div>
     <div id="sens-wide">
       <label>Sens</label>
       <input type="range" id="s-gain-big" min="0.2" max="20" step="0.1" value="1.5">
@@ -100,8 +104,9 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
     </div>
     <div id="ctrl-row">
       <button class="btn sml" id="btn-audio-switch">audio src</button>
-      <button class="btn active" id="btn-auto">auto cam</button>
-      <button class="btn" id="btn-manual">manual</button>
+      <span style="font:400 8px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.55)">cam spd</span>
+      <input type="range" id="s-camspeed" min="0" max="1" step="0.01" value="0.5" style="width:72px;accent-color:rgba(210,164,54,0.7)">
+      <span id="v-camspeed" style="font:400 8px monospace;color:rgba(172,132,50,0.55);min-width:22px">0.50</span>
       <button class="btn rec" id="btn-rec">record</button>
     </div>
   </div>
@@ -109,6 +114,7 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
 <!-- Audio switch panel — shown on demand -->
 <div id="audio-switch" style="display:none;position:absolute;bottom:110px;right:24px;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.25);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:200px">
   <div style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.45);text-transform:uppercase;margin-bottom:10px;font-family:monospace">audio source</div>
+  <button class="big-btn" id="asw-none" style="font-size:8px;padding:8px 16px">osc only (no audio)</button>
   <button class="big-btn" id="asw-mic" style="font-size:8px;padding:8px 16px">microphone</button>
   <button class="big-btn" id="asw-file" style="font-size:8px;padding:8px 16px">load audio file</button>
   <input type="file" id="asw-file-input" accept="audio/mpeg,audio/mp3,audio/wav,audio/aiff,audio/x-aiff,audio/mp4,audio/aac,audio/ogg,.mp3,.wav,.aif,.aiff,.m4a,.aac,.ogg" style="display:none">
@@ -124,16 +130,20 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
 <div id="err"></div>
 
 <script>
-function fatal(m){const e=document.getElementById('err');e.style.display='block';e.textContent=m;console.error(m);}
+function fatal(m){const e=document.getElementById('err');e.style.display='block';e.textContent+=(e.textContent?'\n---\n':'')+m;console.error(m);}
 window.onerror=(m,_,l,c,err)=>fatal('L'+l+':'+c+' '+m+'\n'+(err&&err.stack||''));
 try{
 
 // ─── COLONY PARAMETERS ───────────────────────────────────────────────────────
-const P={risk:0.1,waggle:0.2,density:0.85,presence:0.65,smoke:0.0,queen:0.3};
+const P={risk:0.1,waggle:0.2,foraging:0.5,density:0.85,presence:0.65,smoke:0.0,queen:0.3};
 let inputGain=1.5;
 let trailAmount=0.0;
 let echoAmount=0.0;
-['risk','waggle','density','presence','smoke','queen'].forEach(k=>{
+
+// Risk destabilisation state
+let riskRouteNoise = new Float32Array(49 * 49);
+let riskLfoShift   = new Float32Array(49);
+['risk','waggle','foraging','density','presence','smoke','queen'].forEach(k=>{
   const sl=document.getElementById('s-'+k);
   sl.addEventListener('input',()=>{P[k]=parseFloat(sl.value);document.getElementById('v-'+k).textContent=P[k].toFixed(2);});
 });
@@ -145,9 +155,9 @@ document.getElementById('s-trail').addEventListener('input',function(){
   trailAmount=parseFloat(this.value);
   document.getElementById('v-trail').textContent=trailAmount.toFixed(2);
 });
-document.getElementById('s-echo').addEventListener('input',function(){
+document.getElementById('s-reverb').addEventListener('input',function(){
   echoAmount=parseFloat(this.value);
-  document.getElementById('v-echo').textContent=echoAmount.toFixed(2);
+  document.getElementById('v-reverb').textContent=echoAmount.toFixed(2);
 });
 
 // ─── OSC RECEIVER (via WebSocket bridge) ─────────────────────────────────────
@@ -191,11 +201,9 @@ function oscConnect() {
         document.getElementById('v-risk').textContent = P.risk.toFixed(2);
 
       } else if (addr === '/scree/swarm/nectar') {
-        // Stored separately — render loop combines with food to drive presence
         oscNectar = Math.min(1, Math.pow(Math.max(0, val) * inputGain, 0.4));
 
       } else if (addr === '/scree/swarm/food') {
-        // Food sets the presence ceiling — high food = bright colony at rest
         oscFood = Math.max(0, Math.min(1, val));
 
       } else if (addr === '/scree/swarm/waggle') {
@@ -203,6 +211,11 @@ function oscConnect() {
         P.waggle = Math.max(0, Math.min(1, val));
         document.getElementById('s-waggle').value = P.waggle;
         document.getElementById('v-waggle').textContent = P.waggle.toFixed(2);
+      } else if (addr === '/scree/swarm/foraging') {
+        if (!changed(P.foraging, val)) return;
+        P.foraging = Math.max(0, Math.min(1, val));
+        document.getElementById('s-foraging').value = P.foraging;
+        document.getElementById('v-foraging').textContent = P.foraging.toFixed(2);
 
       } else if (addr === '/scree/swarm/density') {
         if (!changed(P.density, val)) return;
@@ -222,63 +235,160 @@ function oscConnect() {
         document.getElementById('s-smoke').value = P.smoke;
         document.getElementById('v-smoke').textContent = P.smoke.toFixed(2);
 
-      } else if (addr.startsWith('/scree/cell/') && addr.endsWith('/rms')) {
-        // /scree/cell/N/rms → inject into matching BROOD cell energy
-        // SWARM has 49 cells, BROOD has 153 — map by cluster
+      } else if (addr.startsWith('/scree/cell/')) {
         const parts = addr.split('/');
+        // parts: ['','scree','cell', N, param, sub?, subsub?]
         const swarmIdx = parseInt(parts[3], 10);
-        if (!isNaN(swarmIdx)) {
-          // Power curve: boost low RMS values so quiet SWARM patches
-          // still drive BROOD visibly — exponent <1 lifts the floor dramatically
+        if (isNaN(swarmIdx) || swarmIdx < 0 || swarmIdx >= SWARM_CELLS) return;
+        const param = parts[4];
+
+        if (param === 'pitch') {
+          // Per-cell pitch offset ±24 semitones — affects all cell types with media
+          const targets = broodCellsForSwarm(swarmIdx);
+          for (let k = 0; k < targets.length; k++) {
+            const idx = targets[k];
+            if (idx < cellMedia.length)
+              cellMedia[idx].pitchOffset = Math.max(-24, Math.min(24, val));
+          }
+
+        } else if (param === 'type') {
+          const newType = Math.round(val);
+          if (swarmCellTypePrev[swarmIdx] !== -1 && swarmCellTypePrev[swarmIdx] !== newType) resetSwarmCell(swarmIdx);
+          swarmCellType[swarmIdx] = newType;
+          swarmCellTypePrev[swarmIdx] = newType;
+
+        } else if (param === 'active') {
+          const wasActive = swarmCellActive[swarmIdx];
+          swarmCellActive[swarmIdx] = val >= 0.5 ? 1 : 0;
+          if (wasActive && val < 0.5) { swarmCellTypePrev[swarmIdx] = -1; resetSwarmCell(swarmIdx); }
+
+        } else if (param === 'rms') {
+          // Inject energy into mapped BROOD cells — explicit mapping or default cluster
           const boosted = Math.min(1, Math.pow(Math.max(0, val) * inputGain, 0.4));
-          // Use ceil so all 153 cells get covered, not just 147
-          const bandSize = Math.ceil(CELLS.length / 49);
-          const base = swarmIdx * Math.floor(CELLS.length / 49);
-          for (let k = 0; k < bandSize && base + k < CELLS.length; k++) {
-            const idx = base + k;
+          const targets = broodCellsForSwarm(swarmIdx);
+          for (let k = 0; k < targets.length; k++) {
+            const idx = targets[k];
             oscCellEnergy[idx] = boosted;
-            // Transient detection: same logic as processAudio()
             const delta = boosted - oscCellPrev[idx];
-            const THRESH = 0.10;
-            if (delta > THRESH) {
-              oscCellTransient[idx] = Math.min(1, (delta - THRESH) * 5.0);
-            }
+            if (delta > 0.10) oscCellTransient[idx] = Math.min(1, (delta - 0.10) * 5.0);
             oscCellPrev[idx] = boosted;
           }
-        }
-      } else if (addr.startsWith('/scree/cell/') && addr.includes('/osc/')) {
-        // /scree/cell/N/osc/freq|shape|amp|phase|pw|enabled
-        const parts = addr.split('/');
-        const ci = parseInt(parts[3], 10);
-        if (!isNaN(ci) && ci >= 0 && ci < cellOsc.length) {
-          const sub = parts[5];
-          const o = cellOsc[ci];
-          if      (sub === 'enabled') o.active  = val >= 0.5;
-          else if (sub === 'freq')    o.freq    = Math.max(0.01, Math.min(20, val));
-          else if (sub === 'amp')     o.amp     = Math.max(0, Math.min(1, val));
-          else if (sub === 'phase')   o.phase   = ((val % 360) + 360) % 360;
-          else if (sub === 'pw')      o.pw      = Math.max(0.01, Math.min(0.99, val));
-          else if (sub === 'shape') {
-            // Shape arrives as int: 0=sine 1=square 2=saw 3=tri 4=pulse
-            const shapes=['sine','square','saw','tri','pulse'];
-            o.shape = shapes[Math.round(val)] || 'sine';
+
+        } else if (param === 'osc') {
+          // /scree/cell/N/osc/sub — SWARM sends: enabled,level,shape,freqmode,coarsehz,finehz,env/*
+          // BROOD cellOsc indexed by SWARM cell index (49 cells)
+          if (swarmIdx < cellOsc.length) {
+            const sub = parts[5];
+            const o = cellOsc[swarmIdx];
+            if      (sub === 'enabled')  o.active = val >= 0.5;
+            else if (sub === 'level')    o.amp    = Math.max(0, Math.min(1, val));
+            else if (sub === 'coarsehz') o.freq   = Math.max(0.01, Math.min(20, val / 100));
+            else if (sub === 'finehz')   o.freq   = Math.max(0.01, Math.min(20, (o.freq * 100 + val) / 100));
+            else if (sub === 'shape') {
+              // SWARM OscShape: 0=Sine,1=Triangle,2=Saw,3=Square,4=Noise
+              const shapes = ['sine','tri','saw','square','pulse'];
+              o.shape = shapes[Math.round(val)] || 'sine';
+            }
+            // Legacy names — keep working if old bridge data arrives
+            else if (sub === 'freq')  o.freq  = Math.max(0.01, Math.min(20, val));
+            else if (sub === 'amp')   o.amp   = Math.max(0, Math.min(1, val));
+            else if (sub === 'phase') o.phase = ((val % 360) + 360) % 360;
+            else if (sub === 'pw')    o.pw    = Math.max(0.01, Math.min(0.99, val));
+            // Sync overlay if any mapped BROOD cell is currently open
+          const targets = broodCellsForSwarm(swarmIdx);
+          if (targets.includes(activeCell)) syncOscOverlay(activeCell);
           }
-          // Sync overlay if this cell is currently open
-          if (activeCell === ci) syncOscOverlay(ci);
+
+        } else if (param === 'granular') {
+          // Apply granular params to all mapped BROOD cells
+          const sub = parts[5];
+          const targets = broodCellsForSwarm(swarmIdx);
+          for (let k = 0; k < targets.length; k++) {
+            const idx = targets[k];
+            if (idx >= cellMedia.length) continue;
+            const m = cellMedia[idx];
+            if      (sub === 'enabled')   m.granular     = val >= 0.5;
+            else if (sub === 'sizems')  { m.grainSize    = Math.max(0, Math.min(1, val / 500)); m.granular=true; }
+            else if (sub === 'density') { m.grainDensity = Math.max(0, Math.min(1, val / 32));  m.granular=true; }
+            else if (sub === 'position')  m.grainScatter = Math.max(0, Math.min(1, val));
+            else if (sub === 'mix')       m.grainSpeed   = Math.max(0, Math.min(1, val));
+            else if (sub === 'reverse')   m.grainReverse = val >= 0.5;
+            else if (sub === 'freeze')    m.grainFreeze  = val >= 0.5;
+            else if (sub === 'size')      m.grainSize    = Math.max(0, Math.min(1, val));
+            else if (sub === 'scatter')   m.grainScatter = Math.max(0, Math.min(1, val));
+            else if (sub === 'speed')     m.grainSpeed   = Math.max(0, Math.min(1, val));
+          }
+        } else if (param === 'spatial') {
+          const sub = parts[5];
+          if      (sub === 'face')   swarmSpatialFace[swarmIdx]   = Math.round(val);
+          else if (sub === 'spread') swarmSpatialSpread[swarmIdx] = Math.max(0, Math.min(1, val));
+
+        } else if (param === 'sample') {
+          const sub = parts[5];
+          const targets = broodCellsForSwarm(swarmIdx);
+          for (let k = 0; k < targets.length; k++) {
+            const idx = targets[k];
+            if (idx >= cellMedia.length) continue;
+            const m = cellMedia[idx];
+            if      (sub === 'level')    { m.level    = Math.max(0, Math.min(1, val)); }
+            else if (sub === 'start')    { m.startT   = Math.max(0, Math.min(1, val)); }
+            else if (sub === 'end')      { m.endT     = Math.max(0, Math.min(1, val)); }
+            else if (sub === 'loop')     { /* already handled by loop button */ }
+            else if (sub === 'reverse')  { m.reverse  = val >= 0.5; }
+            else if (sub === 'pingpong') { m.pingpong = val >= 0.5; }
+            else if (sub === 'finetune') { m.finetune = Math.max(-100, Math.min(100, val)); }
+            else if (sub === 'pitchoffset') { m.pitchOffset = Math.max(-24, Math.min(24, val)); }
+            else if (sub === 'bitdepth') { m.bitDepth = Math.max(4, Math.min(16, Math.round(val))); }
+            else if (sub === 'srdivide') { m.srDivide = Math.max(1, Math.min(32, Math.round(val))); }
+          }
+
+        } else if (param === 'delay') {
+          if (swarmIdx < cellDelay.length) {
+            const sub = parts[5]; const d = cellDelay[swarmIdx];
+            if      (sub==='time')     { d.time=Math.max(0,Math.min(2000,val)); d.active=true; }
+            else if (sub==='feedback') { d.feedback=Math.max(0,Math.min(1,val)); }
+            else if (sub==='mix')      { d.mix=Math.max(0,Math.min(1,val)); d.active=d.mix>0.001; }
+            else if (sub==='pingpong') { d.pingpong=val>=0.5; }
+          }
+        } else if (param === 'reverb') {
+          if (swarmIdx < cellReverb.length) {
+            const sub = parts[5]; const r = cellReverb[swarmIdx];
+            if      (sub==='room') { r.room=Math.max(0,Math.min(1,val)); r.active=true; }
+            else if (sub==='damp') { r.damp=Math.max(0,Math.min(1,val)); }
+            else if (sub==='wet')  { r.wet=Math.max(0,Math.min(1,val)); r.active=r.wet>0.001; }
+            else if (sub==='type') { r.type=Math.round(val); }
+          }
+        } else if (param === 'lfo') {
+          // /scree/cell/N/lfo/shape|rate|depth
+          if (swarmIdx < cellLfo.length) {
+            const sub = parts[5];
+            const l = cellLfo[swarmIdx];
+            if (sub === 'shape') {
+              // SWARM LfoShape: 0=Sine,1=Triangle,2=SawUp,3=SawDown,4=Square,5=S&H
+              const shapes = ['sine','tri','sawup','sawdown','square','sh'];
+              l.shape = shapes[Math.round(val)] || 'sine';
+              l.active = true;
+            }
+            else if (sub === 'rate')  { l.rate  = Math.max(0.01, Math.min(20, val)); l.active = true; }
+            else if (sub === 'depth') { l.depth = Math.max(0, Math.min(1, val)); l.active = l.depth > 0.001; }
+            else if (sub === 'mode')  { const modes=['both','push','color']; l.mode = modes[Math.round(val)] || 'both'; }
+          }
         }
 
-      } else if (addr.startsWith('/scree/cell/') && addr.includes('/granular/')) {
-        // /scree/cell/N/granular/size|density|scatter|speed|enabled
+      } else if (addr === '/scree/spatial/mode') {
+        // global spatial mode toggle — currently informational
+      } else if (addr.startsWith('/scree/route/patch/')) {
+        // /scree/route/patch/src/dst — update route matrix
         const parts = addr.split('/');
-        const ci = parseInt(parts[3], 10);
-        if (!isNaN(ci) && ci >= 0 && ci < cellMedia.length) {
-          const sub = parts[5];
-          const m = cellMedia[ci];
-          if      (sub === 'enabled')  m.granular     = val >= 0.5;
-          else if (sub === 'size')     m.grainSize    = Math.max(0, Math.min(1, val));
-          else if (sub === 'density')  m.grainDensity = Math.max(0, Math.min(1, val));
-          else if (sub === 'scatter')  m.grainScatter = Math.max(0, Math.min(1, val));
-          else if (sub === 'speed')    m.grainSpeed   = Math.max(0, Math.min(1, val));
+        // parts: ['','scree','route','patch', src, dst]
+        if (parts.length >= 6) {
+          const src = parseInt(parts[4], 10);
+          const dst = parseInt(parts[5], 10);
+          if (!isNaN(src) && !isNaN(dst) &&
+              src >= 0 && src < SWARM_CELLS &&
+              dst >= 0 && dst < SWARM_CELLS) {
+            swarmRouteMatrix[src][dst] = Math.max(0, Math.min(1, val));
+          }
         }
       }
     };
@@ -292,7 +402,7 @@ function oscConnect() {
 
 // ─── PRESET SYSTEM ────────────────────────────────────────────────────────────
 const PRESET_KEY='scree_labyrinth_presets';
-const paramKeys=['risk','waggle','density','presence','smoke','queen'];
+const paramKeys=['risk','waggle','foraging','density','presence','smoke','queen'];
 
 function getParamSnapshot(){
   const snap={gain:inputGain,trail:trailAmount,echo:echoAmount};
@@ -311,6 +421,9 @@ function getParamSnapshot(){
   snap.hasCellFiles=Object.keys(snap.cellFiles).length>0;
   // Save audio source info
   snap.audioSource=audioSourceInfo;
+  // Save explicit SWARM→BROOD routing mappings
+  snap.swarmToBrood=swarmToBrood.map(v=>v===null?null:[...v]);
+  snap.cellLfo=cellLfo.map(l=>({active:l.active,rate:l.rate,shape:l.shape,depth:l.depth,mode:l.mode}));
   return snap;
 }
 
@@ -333,8 +446,20 @@ function applyParamSnapshot(snap){
   }
   if(snap.echo!==undefined){
     echoAmount=snap.echo;
-    document.getElementById('s-echo').value=snap.echo;
-    document.getElementById('v-echo').textContent=snap.echo.toFixed(2);
+    document.getElementById('s-reverb').value=snap.echo;
+    document.getElementById('v-reverb').textContent=snap.echo.toFixed(2);
+  }
+  // Restore explicit SWARM→BROOD routing mappings
+  if(snap.swarmToBrood){
+    snap.swarmToBrood.forEach((v,i)=>{ swarmToBrood[i] = v===null ? null : [...v]; });
+    rebuildBroodToSwarm();
+    refreshRoutingPanel();
+  }
+  if(snap.cellLfo){
+    snap.cellLfo.forEach((v,i)=>{
+      if(i>=cellLfo.length) return;
+      Object.assign(cellLfo[i], {active:v.active, rate:v.rate, shape:v.shape, depth:v.depth, mode:v.mode||'both'});
+    });
   }
 }
 
@@ -469,6 +594,15 @@ document.getElementById('btn-audio-switch').addEventListener('click',()=>{
 document.getElementById('asw-close').addEventListener('click',()=>{
   audioSwitch.style.display='none';
 });
+document.getElementById('asw-none').addEventListener('click',()=>{
+  if(audioCtxRef&&audioCtxRef.state!=='closed') audioCtxRef.close().catch(()=>{});
+  audioCtxRef=null;
+  analyser=null;
+  fftData=null;
+  audioSourceInfo={type:'none',label:'osc only'};
+  document.getElementById('status').textContent='osc only';
+  document.getElementById('audio-switch').style.display='none';
+});
 document.getElementById('asw-mic').addEventListener('click',async()=>{
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
@@ -512,6 +646,7 @@ attribute float aCellId;
 attribute float aSide;    // 0=front face, 1=wall
 attribute float aWallT;   // wall depth: 0=outer edge (face), 1=inner edge (deep)
 attribute vec2 aUV;       // face UV — walls interpolate from edge UV toward centre
+attribute vec3 aCellNormal;
 
 uniform mat4 uMVP;
 uniform mat4 uMV;
@@ -525,9 +660,10 @@ uniform float uCellTransient;
 uniform float uCellMutation;
 uniform float uCellActive;
 uniform float uTransientScale;
-uniform float uProgDensity;  // 0=washy/slow, 1=percussive/fast — from audio classifier
-attribute vec3 aCellNormal;
+uniform float uProgDensity;
 uniform float uMaxShell;
+uniform float uLfoPush;   // 0..1 — LFO contribution to cell push
+uniform float uLfoColor;  // -1..1 — LFO colour shift (warm/cool)
 
 varying vec3 vNorm;
 varying vec3 vWorldPos;
@@ -577,14 +713,14 @@ void main(){
   // Mutation bulge — slower, colony-wide pressure
   float mBreath=uCellMutation*uRisk*0.22;
 
-  float totalPush=(qBreath+eBreath+tPunch+mBreath)*riskAmp;
+  float totalPush=(qBreath+eBreath+tPunch+mBreath+uLfoPush*0.35)*riskAmp;
   p+=aCellNormal*totalPush;
 
   gl_Position=uMVP*vec4(p,1.0);
 
   // Depth cue: distance from camera in view space
   vec4 vp=uMV*vec4(p,1.0);
-  vDepthCue=clamp(-vp.z/20.0, 0.0, 1.0); // 0=near, 1=far
+  vDepthCue=clamp(-vp.z/20.0, 0.0, 1.0);
 
   vNorm=aNorm;
   vWorldPos=p;
@@ -610,19 +746,25 @@ varying float vMutation;
 varying float vActive;
 varying float vDepthCue;
 varying vec2 vUV;
-
 uniform float uTime;
+uniform float uLfoColor;  // -1..1 LFO colour shift
+uniform float uOscAmp;    // 0..1 OSC wave amplitude
+uniform float uOscFreq;   // 0..1 OSC frequency normalised
 uniform float uRisk;
 uniform float uPresence;
 uniform float uSmoke;
 uniform float uQueenHz;
 uniform float uAlpha;
 uniform float uMaxShell;
+uniform float uPeelShell;  // discard fragments from shells > this value
+uniform float uInspectMode; // 1=label overlay active — render cells at default appearance
 uniform float uProgDensity;
 uniform float uTrailsActive;
 uniform sampler2D uAtlas;
 uniform float uHasMedia;
 uniform float uMediaAlpha;
+uniform float uBitDepth;   // 4-16, 16=bypass
+uniform float uSrDivide;   // 1-32, 1=bypass (informational only — applied in JS)
 // Granular synthesis uniforms
 uniform float uGranular;        // 0=normal, 1=granular mode
 uniform float uGrainSize;       // 0..1 — grain footprint size
@@ -647,6 +789,29 @@ void main(){
   float sm=uSmoke;
   float pr=uPresence;
   float mut=vMutation;
+
+  // Shell peel handled in JS draw loop — no shader discard needed
+
+  // Inspect mode: render cells at clean default — bypass all colony state
+  if(uInspectMode>0.5){
+    vec3 n=normalize(vNorm);
+    float key =max(0.0,dot(n,KEY));
+    float fill=max(0.0,dot(n,FILL))*0.24;
+    float rim =pow(max(0.0,dot(n,RIM)),2.2)*0.18;
+    float back=max(0.0,-dot(n,KEY))*0.06;
+    float innerGlow=mix(0.28,0.04,zone);
+    float lit=clamp(0.05+key*0.52+fill+rim+back+innerGlow, 0.08, 0.96);
+    if(vSide>0.5) lit*=0.35;
+    vec3 broodCol =vec3(0.97,0.46,0.05);
+    vec3 pollenCol=vec3(0.89,0.65,0.10);
+    vec3 honeyCol =vec3(0.68,0.44,0.12);
+    vec3 baseCol;
+    if(zone<0.4)      baseCol=mix(broodCol, pollenCol, zone/0.4);
+    else if(zone<0.75)baseCol=mix(pollenCol,honeyCol,(zone-0.4)/0.35);
+    else              baseCol=honeyCol;
+    gl_FragColor=vec4(baseCol*lit, 1.0);
+    return;
+  }
 
   // Inactive cells: fully transparent — trails show through behind them
   if(vActive<0.5){
@@ -784,8 +949,14 @@ void main(){
         }
         vec2 localUV = (vUV - gCen) / gSize * 0.5 + 0.5;
         localUV = clamp(localUV, 0.0, 1.0);
-        vec2 sampleUV = vec2(srcSlot.x + localUV.x*srcSlot.z,
-                             srcSlot.y + localUV.y*srcSlot.w);
+        float ox = fract(sin(fi*173.3+vCellId*43.1)*29847.3);
+        float oy = fract(sin(fi*251.9+vCellId*61.7)*38471.2);
+        float grainW = gSize * 2.0;
+        float grainH = gSize * 2.0;
+        float originX = srcSlot.x + ox * max(0.001, srcSlot.z - grainW);
+        float originY = srcSlot.y + oy * max(0.001, srcSlot.w - grainH);
+        vec2 sampleUV = vec2(originX + localUV.x * grainW,
+                             originY + localUV.y * grainH);
         vec3 gSample = texture2D(uAtlas, sampleUV).rgb;
         float gLuma  = dot(gSample, vec3(0.299,0.587,0.114));
         gSample = mix(gSample, vec3(gLuma*0.5), sm*0.7);
@@ -833,7 +1004,20 @@ void main(){
       }
       vec4 med=texture2D(uAtlas,vuv);
       float mLuma=dot(med.rgb,vec3(0.299,0.587,0.114));
-      vec3 mCol=mix(med.rgb,vec3(mLuma*0.5),sm*0.7);
+      vec3 mCol=med.rgb;
+      if(uOscAmp>0.01){
+        float oscBright=1.0+uOscAmp*0.6;
+        float tempShift=(uOscFreq-0.5)*uOscAmp*0.5;
+        mCol.r=clamp(mCol.r*oscBright+tempShift*0.3,0.0,1.0);
+        mCol.g=clamp(mCol.g*oscBright,0.0,1.0);
+        mCol.b=clamp(mCol.b*oscBright-tempShift*0.5,0.0,1.0);
+      }
+      mCol=mix(mCol,vec3(mLuma*0.5),sm*0.7);
+      // Bit depth crush — posterise colour
+      if(uBitDepth < 15.5){
+        float levels = pow(2.0, uBitDepth) - 1.0;
+        mCol = floor(mCol * levels + 0.5) / levels;
+      }
       if(vSide<0.5){
         float energyBleed=e*e*0.55*pr;
         float mutBleed=clamp(mut*uRisk*1.2,0.0,0.55);
@@ -862,6 +1046,40 @@ void main(){
     col+=vec3(0.85,0.55,0.08)*postPulse*(1.0-sm*0.6);
   }
   col=clamp(col,0.0,1.0);
+
+  // LFO colour — content-dependent hue rotation
+  if(abs(uLfoColor) > 0.01){
+    vec3 c_ = col;
+    float cMax = max(c_.r, max(c_.g, c_.b));
+    float cMin = min(c_.r, min(c_.g, c_.b));
+    float delta = cMax - cMin;
+    float h = 0.0;
+    if(delta > 0.001){
+      if(cMax == c_.r)      h = mod((c_.g - c_.b) / delta, 6.0);
+      else if(cMax == c_.g) h = (c_.b - c_.r) / delta + 2.0;
+      else                  h = (c_.r - c_.g) / delta + 4.0;
+      h /= 6.0;
+    }
+    float s = cMax > 0.001 ? delta / cMax : 0.0;
+    float v = cMax;
+    float hueShift = uLfoColor * 0.18 * (0.4 + s * 0.6);
+    h = mod(h + hueShift + 1.0, 1.0);
+    float sBoosted = clamp(s + abs(uLfoColor) * 0.15, 0.0, 1.0);
+    float h6 = h * 6.0;
+    float i_ = floor(h6);
+    float f_ = h6 - i_;
+    float p_ = v * (1.0 - sBoosted);
+    float q_ = v * (1.0 - sBoosted * f_);
+    float t_ = v * (1.0 - sBoosted * (1.0 - f_));
+    int i_int = int(mod(i_, 6.0));
+    if     (i_int == 0) col = vec3(v,  t_, p_);
+    else if(i_int == 1) col = vec3(q_, v,  p_);
+    else if(i_int == 2) col = vec3(p_, v,  t_);
+    else if(i_int == 3) col = vec3(p_, q_, v );
+    else if(i_int == 4) col = vec3(t_, p_,  v);
+    else                col = vec3(v,  p_,  q_);
+    col = clamp(col, 0.0, 1.0);
+  }
 
   gl_FragColor=vec4(col,uAlpha);
 }`;
@@ -1072,10 +1290,25 @@ function generateCells(){
   }
   // Assign IDs and outward-facing normals
   const cells=[...map.values()];
+
+  // Normalise all cells to a true sphere — each shell at a consistent radius.
+  // FCC packing gives authentic topology but wildly varying radii per shell
+  // (up to 1.4x spread) causing cells to crash and edges to misalign visually.
+  // For a visual instrument, spherical regularity wins over FCC authenticity.
+  const SHELL_RADII = [0, 1.8, 3.6, 5.4];
+  cells.forEach(c => {
+    if (c.shell === 0) return;
+    const [x,y,z] = c.world;
+    const l = Math.sqrt(x*x+y*y+z*z);
+    if (l < 0.001) return;
+    const r = SHELL_RADII[c.shell];
+    c.world = [x/l*r, y/l*r, z/l*r];
+  });
+
   cells.forEach((c,i)=>{
     c.id=i;
     const[x,y,z]=c.world;
-    const l=Math.sqrt(x*x+y*y+z*z)||1;
+    const l=Math.sqrt(x*x+y*y+z*z);
     c.normal= l<0.01 ? [0,0,1] : [x/l,y/l,z/l];
   });
   return cells;
@@ -1091,6 +1324,101 @@ const oscCellTransient= new Float32Array(CELLS.length); // detected transients
 let oscNectar     = -1;  // -1 = no OSC nectar received yet
 let oscFood       = -1;  // -1 = no OSC food received yet
 let oscNectarPrev =  0;  // previous nectar value for transient detection
+
+// SWARM topology — updated from /scree/cell/N/type and /active
+// ModuleType enum mirrors SWARM: 0=Empty,1=Osc,2=Sample,3=Filter,4=Delay,
+//   5=Reverb,6=Env,7=Route,8=Lfo,9=Seq,10=Granular,11=AudioIn,12=Overdrive
+const SWARM_CELLS = 49;
+const swarmCellType     = new Int32Array(SWARM_CELLS).fill(-1);
+const swarmCellTypePrev = new Int32Array(SWARM_CELLS).fill(-1);
+const swarmCellActive   = new Uint8Array(SWARM_CELLS);
+const swarmGlobal       = new Uint8Array(SWARM_CELLS);
+const swarmSpatialFace   = new Int32Array(SWARM_CELLS);   // 0-5 face direction
+const swarmSpatialSpread = new Float32Array(SWARM_CELLS).fill(1.0); // 0-1 spread
+
+// 6 face direction vectors (hex plane) — match SWARM's kNumSpatialFaces
+const FACE_DIRS = [
+  [ 1.0, 0.0, 0.0], [ 0.0, 1.0, 0.0], [-0.707, 0.707, 0.0],
+  [-1.0, 0.0, 0.0], [ 0.0,-1.0, 0.0], [ 0.707,-0.707, 0.0]
+];
+
+// Per-cell spatial phase for each face (0=at face, 1=opposite pole)
+// Precomputed from cell normals — shell 0 gets 0.5 (centre, no preference)
+const cellFacePhase = FACE_DIRS.map(fd => {
+  const fl = Math.sqrt(fd[0]*fd[0]+fd[1]*fd[1]+fd[2]*fd[2]);
+  const fn = [fd[0]/fl, fd[1]/fl, fd[2]/fl];
+  return new Float32Array(CELLS.length).map((_,i) => {
+    const n = CELLS[i].normal;
+    if (CELLS[i].shell === 0) return 0.5;
+    const d = n[0]*fn[0] + n[1]*fn[1] + n[2]*fn[2];
+    return Math.acos(Math.max(-1, Math.min(1, d))) / Math.PI;
+  });
+});
+
+const cellDelay = Array.from({length: SWARM_CELLS}, () => ({
+  active:false, time:250, feedback:0.3, mix:0.5, pingpong:false,
+}));
+const cellReverb = Array.from({length: SWARM_CELLS}, () => ({
+  active:false, room:0.55, damp:0.4, wet:0.55, type:0,
+}));
+
+// Route matrix — swarmRouteMatrix[src][dst] = patch weight 0..1
+// Received from /scree/route/patch/src/dst
+const swarmRouteMatrix = Array.from({length: SWARM_CELLS}, () => new Float32Array(SWARM_CELLS));
+
+function resetSwarmCell(s) {
+  if (s < 0 || s >= SWARM_CELLS) return;
+  if (s < cellLfo.length)    { cellLfo[s].active = false; cellLfo[s]._phase = 0; }
+  if (s < cellOsc.length)    cellOsc[s].active = false;
+  if (s < cellDelay.length)  cellDelay[s].active = false;
+  if (s < cellReverb.length) cellReverb[s].active = false;
+  swarmToBrood[s] = null;
+  swarmGlobal[s] = 0;
+  swarmSpatialFace[s]   = 0;
+  swarmSpatialSpread[s] = 1.0;
+  for (let d = 0; d < SWARM_CELLS; d++) {
+    swarmRouteMatrix[s][d] = 0;
+    swarmRouteMatrix[d][s] = 0;
+  }
+  const targets = broodCellsForSwarm(s);
+  for (let k = 0; k < targets.length; k++) {
+    if (targets[k] < cellMedia.length) cellMedia[targets[k]].granular = false;
+    if (targets[k] < oscCellEnergy.length) oscCellEnergy[targets[k]] = 0;
+  }
+  rebuildBroodToSwarm();
+  refreshRoutingPanel();
+}
+
+// Precompute SWARM→BROOD cell cluster mapping for route propagation
+// SWARM cell N maps to BROOD cells [clusterStart[N]..clusterStart[N]+clusterSize-1]
+const ALL_BROOD_CELLS = CELLS.map((_,i) => i);
+const swarmToBrood = Array.from({length: SWARM_CELLS}, () => null);
+function broodCellsForSwarm(swarmIdx) {
+  return swarmToBrood[swarmIdx] !== null ? swarmToBrood[swarmIdx] : ALL_BROOD_CELLS;
+}
+
+// Apply route matrix: push energy from src cluster → dst cluster weighted by patch weight
+// Called each frame from the colony update tick
+function applySwarmRouting() {
+  for (let src = 0; src < SWARM_CELLS; src++) {
+    if (!swarmCellActive[src]) continue;
+    for (let dst = 0; dst < SWARM_CELLS; dst++) {
+      const w = Math.max(0, swarmRouteMatrix[src][dst] + riskRouteNoise[src * SWARM_CELLS + dst]);
+      if (w < 0.002 || src === dst) continue;
+      const srcCells = broodCellsForSwarm(src);
+      let srcEnergy = 0;
+      for (let k = 0; k < srcCells.length; k++) srcEnergy += oscCellEnergy[srcCells[k]];
+      srcEnergy /= srcCells.length || 1;
+      if (srcEnergy < 0.005) continue;
+      const dstCells = broodCellsForSwarm(dst);
+      const push = srcEnergy * w * 0.6;
+      for (let k = 0; k < dstCells.length; k++) {
+        oscCellEnergy[dstCells[k]] = Math.min(1, oscCellEnergy[dstCells[k]] + push);
+      }
+    }
+  }
+}
+
 // Start OSC bridge connection now that CELLS exists
 oscConnect();
 
@@ -1113,9 +1441,8 @@ const cellMutation=new Float32Array(CELLS.length);
 const cellActive=new Uint8Array(CELLS.length).fill(1);
 
 // Propagation parameters — tuned for visible spread at musical tempos
-const PROP_RATE=0.14;    // rate mutation spreads toward neighbour mean
 const PROP_DECAY=0.91;   // per-frame decay when energy absent
-const PROP_INJECT=0.55;  // how strongly own energy feeds own mutation
+// PROP_INJECT and PROP_RATE are now dynamic — computed each frame from P.waggle/P.foraging
 
 function updateColonyState(){
   const density=P.density;
@@ -1151,10 +1478,12 @@ function updateColonyState(){
       if(cellActive[nbs[j]]){nbSum+=cellMutation[nbs[j]];nbCount++;}
     }
     const nbMean=nbCount>0?nbSum/nbCount:0;
-    // Target: blend of own energy injection and neighbour mean
-    const target=cellEnergies[i]*PROP_INJECT + nbMean*(1-PROP_INJECT);
-    // Move toward target, with decay pulling back to zero
-    next[i]=cellMutation[i]*PROP_DECAY+(target-cellMutation[i])*PROP_RATE;
+    // Waggle: high = reinforce own energy, low = equalise with neighbours
+    const propInject = 0.3 + P.waggle * 0.45;  // 0.3..0.75
+    // Foraging: high = energy spreads faster
+    const propRate   = 0.08 + P.foraging * 0.18; // 0.08..0.26
+    const target=cellEnergies[i]*propInject + nbMean*(1-propInject);
+    next[i]=cellMutation[i]*PROP_DECAY+(target-cellMutation[i])*propRate;
     next[i]=Math.max(0,Math.min(1,next[i]));
   }
   cellMutation.set(next);
@@ -1337,11 +1666,19 @@ const UL={
   progDensity:gl.getUniformLocation(PP,'uProgDensity'),
   // cellNormal now a vertex attribute — no uniform needed
   maxShell:gl.getUniformLocation(PP,'uMaxShell'),
+  peelShell:gl.getUniformLocation(PP,'uPeelShell'),
+  inspectMode:gl.getUniformLocation(PP,'uInspectMode'),
+  lfoPush:gl.getUniformLocation(PP,'uLfoPush'),
+  lfoColor:gl.getUniformLocation(PP,'uLfoColor'),
+  oscAmp:gl.getUniformLocation(PP,'uOscAmp'),
+  oscFreq:gl.getUniformLocation(PP,'uOscFreq'),
   alpha:gl.getUniformLocation(PP,'uAlpha'),
   trailsActive:gl.getUniformLocation(PP,'uTrailsActive'),
   atlas:gl.getUniformLocation(PP,'uAtlas'),
   hasMedia:gl.getUniformLocation(PP,'uHasMedia'),
   mediaAlpha:gl.getUniformLocation(PP,'uMediaAlpha'),
+  bitDepth:gl.getUniformLocation(PP,'uBitDepth'),
+  srDivide:gl.getUniformLocation(PP,'uSrDivide'),
   granular:gl.getUniformLocation(PP,'uGranular'),
   grainSize:gl.getUniformLocation(PP,'uGrainSize'),
   grainDensity:gl.getUniformLocation(PP,'uGrainDensity'),
@@ -1516,6 +1853,39 @@ const cellOsc=CELLS.map(()=>({
   pw:      0.5,    // pulse width 0..1 (pulse shape only)
 }));
 
+// Per-SWARM-cell LFO state — mirrors SWARM LFO module
+// LFO drives push (movement) and colour shift per mapped BROOD cells
+const cellLfo = Array.from({length: SWARM_CELLS}, () => ({
+  active: false,
+  rate:   0.5,
+  shape:  'sine',
+  depth:  1.0,
+  mode:   'both',  // 'both' | 'push' | 'color'
+  _phase: 0.0,
+  _shVal: 0.0,
+  _shPrev:0.0,
+}));
+
+// LFO waveform — returns -1..1 (bipolar, unlike oscWave which is 0..1)
+function lfoWave(lfo, dt) {
+  lfo._phase = (lfo._phase + lfo.rate * dt) % 1.0;
+  const p = lfo._phase;
+  let v;
+  switch(lfo.shape) {
+    case 'sine':     v = Math.sin(p * Math.PI * 2); break;
+    case 'tri':      v = p < 0.5 ? p * 4 - 1 : 3 - p * 4; break;
+    case 'sawup':    v = p * 2 - 1; break;
+    case 'sawdown':  v = 1 - p * 2; break;
+    case 'square':   v = p < 0.5 ? 1 : -1; break;
+    case 'sh':
+      if(p < lfo._shPrev) lfo._shVal = Math.random() * 2 - 1; // new cycle
+      lfo._shPrev = p;
+      v = lfo._shVal; break;
+    default:         v = Math.sin(p * Math.PI * 2);
+  }
+  return v * lfo.depth;
+}
+
 // Waveform generator — t in seconds, returns 0..1 (unipolar)
 function oscWave(osc, t){
   const ph=(t*osc.freq + osc.phase/360) % 1.0;
@@ -1538,15 +1908,21 @@ const cellMedia=CELLS.map(()=>({
   video:null,        // HTMLVideoElement or null
   image:null,        // HTMLImageElement or null
   startT:0,endT:1,   // loop region (video)
-  rate:1,reverse:false,
-  alpha:1.0,         // mediaAlpha for this cell
+  rate:1,reverse:false,pingpong:false,
+  finetune:0,        // ±100 cents fine tune
+  pitchOffset:0,     // ±24 semitones coarse pitch offset
+  bitDepth:16,       // 4-16, 16=bypass (colour depth crush)
+  srDivide:1,        // 1-32, 1=bypass (frame hold/stutter)
+  _srCounter:0,      // internal frame counter for srdivide
+  alpha:1.0,
+  level:1.0,         // level from sample cell (scales alpha)
   // Granular synthesis
   granular:false,
   grainSize:0.3,
   grainDensity:0.5,
   grainScatter:0.3,
   grainSpeed:0.3,
-  grainGhost:0.0,  // 0=grains only, 1=full flat video depth bleed
+  grainGhost:0.0,
 }));
 
 let anyMediaLoaded=false;
@@ -1555,6 +1931,10 @@ let anyMediaLoaded=false;
 const slotCanvas=document.createElement('canvas');
 slotCanvas.width=SLOT_PX; slotCanvas.height=SLOT_PX;
 const slotCtx=slotCanvas.getContext('2d',{willReadFrequently:false,alpha:false});
+// Scratch canvas for low-res intermediate step
+const scratchCanvas=document.createElement('canvas');
+scratchCanvas.width=SLOT_PX; scratchCanvas.height=SLOT_PX;
+const scratchCtx=scratchCanvas.getContext('2d',{willReadFrequently:false,alpha:false});
 function drawCropFill(ctx,src,dx,dy,dw,dh){
   const sw=src.videoWidth||src.naturalWidth||src.width||dw;
   const sh=src.videoHeight||src.naturalHeight||src.height||dh;
@@ -1597,11 +1977,22 @@ function updateAtlas(){
     const dur=vid.duration||1;
     const ls=m0.startT*dur,le=m0.endT*dur;
     if(ct<ls||ct>=le) vid.currentTime=m0.reverse?le-0.01:ls;
-    vid.playbackRate=Math.max(0.0625,Math.abs(m0.rate));
+    const _tc0=m0.finetune+m0.pitchOffset*100;
+    vid.playbackRate=Math.max(0.0625,Math.abs(m0.rate)*Math.pow(2,_tc0/1200));
 
     // Draw video frame to slot canvas once
+    const _isRec=recorder&&recorder.state==='recording';
+    const _dynPx=_isRec?SLOT_PX:Math.max(64,Math.min(SLOT_PX,Math.round(SLOT_PX*(1-(camZ-3)/57*0.75))));
     slotCtx.fillStyle='#000';slotCtx.fillRect(0,0,SLOT_PX,SLOT_PX);
-    drawCropFill(slotCtx,vid,0,0,SLOT_PX,SLOT_PX);
+    if(_dynPx<SLOT_PX){
+      // Draw at low res into scratch, then scale up pixelated into slot
+      scratchCtx.fillStyle='#000';scratchCtx.fillRect(0,0,_dynPx,_dynPx);
+      drawCropFill(scratchCtx,vid,0,0,_dynPx,_dynPx);
+      slotCtx.imageSmoothingEnabled=false;
+      slotCtx.drawImage(scratchCanvas,0,0,_dynPx,_dynPx,0,0,SLOT_PX,SLOT_PX);
+    } else {
+      drawCropFill(slotCtx,vid,0,0,SLOT_PX,SLOT_PX);
+    }
 
     // Tile that slot across the entire atlasCanvas for all loaded cells
     cellMedia.forEach((m,i)=>{
@@ -1630,9 +2021,24 @@ function updateAtlas(){
       const dur=m.video.duration||1;
       const ls=m.startT*dur,le=m.endT*dur;
       if(ct<ls||ct>=le) m.video.currentTime=m.reverse?le-0.01:ls;
-      m.video.playbackRate=Math.max(0.0625,Math.abs(m.rate));
+      const totalCents = m.finetune + m.pitchOffset * 100;
+      const pitchRate = Math.pow(2, totalCents / 1200);
+      m.video.playbackRate=Math.max(0.0625,Math.abs(m.rate)*pitchRate);
+      // srDivide: hold frame for N frames before updating atlas
+      m._srCounter = (m._srCounter||0) + 1;
+      if(m.srDivide > 1 && m._srCounter < m.srDivide && imageUploaded.has(i)) return;
+      m._srCounter = 0;
+      const _isRec2=recorder&&recorder.state==='recording';
+      const _dynPx2=_isRec2?SLOT_PX:Math.max(64,Math.min(SLOT_PX,Math.round(SLOT_PX*(1-(camZ-3)/57*0.75))));
       slotCtx.fillStyle='#000';slotCtx.fillRect(0,0,SLOT_PX,SLOT_PX);
-      drawCropFill(slotCtx,m.video,0,0,SLOT_PX,SLOT_PX);
+      if(_dynPx2<SLOT_PX){
+        scratchCtx.fillStyle='#000';scratchCtx.fillRect(0,0,_dynPx2,_dynPx2);
+        drawCropFill(scratchCtx,m.video,0,0,_dynPx2,_dynPx2);
+        slotCtx.imageSmoothingEnabled=false;
+        slotCtx.drawImage(scratchCanvas,0,0,_dynPx2,_dynPx2,0,0,SLOT_PX,SLOT_PX);
+      } else {
+        drawCropFill(slotCtx,m.video,0,0,SLOT_PX,SLOT_PX);
+      }
       gl.texSubImage2D(gl.TEXTURE_2D,0,ax,ay,gl.RGBA,gl.UNSIGNED_BYTE,slotCanvas);
       videoUploadTime.set(m.video,ct);
       imageUploaded.add(i);
@@ -1648,23 +2054,40 @@ function updateAtlas(){
 function loadMediaForCell(cellIdx,file,assignAll){
   const mime=file.type;
   const objectURL=URL.createObjectURL(file);
-  const fname=file.name; // store filename for preset recall
+  const fname=file.name;
 
   function applyToCell(ci){
     const m=cellMedia[ci];
-    if(m.video&&!assignAll){m.video.pause();URL.revokeObjectURL(m.video.src);}
-    m.image=null;m.loaded=false;
+    // Clean up existing media
+    if(m.video){m.video.pause();try{URL.revokeObjectURL(m.video.src);}catch(e){}}
+    m.image=null;m.video=null;m.loaded=false;
+    imageUploaded.delete(ci);
+
     if(mime.startsWith('video/')){
       const vid=document.createElement('video');
       vid.src=objectURL;
       vid.loop=true;vid.muted=true;vid.playsInline=true;
-      vid.play().catch(()=>{});
-      vid._filename=fname; // tag with filename for preset serialisation
-      m.video=vid;m.loaded=true;
+      vid.preload='auto';
+      vid._filename=fname;
+      m.video=vid;
+      // Only mark loaded once we have at least one frame buffered
+      vid.addEventListener('canplay',()=>{
+        m.loaded=true;
+        anyMediaLoaded=true;
+        imageUploaded.delete(ci); // force atlas re-upload
+        vid.play().catch(()=>{});
+      },{once:true});
+      // Fallback: if canplay fires before listener attaches
+      if(vid.readyState>=2){ m.loaded=true; anyMediaLoaded=true; vid.play().catch(()=>{}); }
     } else if(mime.startsWith('image/')){
       const img=new Image();
       img._filename=fname;
-      img.onload=()=>{m.image=img;m.loaded=true;anyMediaLoaded=true;};
+      img.onload=()=>{
+        m.image=img;
+        m.loaded=true;
+        anyMediaLoaded=true;
+        imageUploaded.delete(ci); // force atlas upload
+      };
       img.src=objectURL;
     }
   }
@@ -1674,12 +2097,12 @@ function loadMediaForCell(cellIdx,file,assignAll){
   } else {
     applyToCell(cellIdx);
   }
-  anyMediaLoaded=true;
 }
 
 // ─── CELL PICKING ─────────────────────────────────────────────────────────────
 // Click → find nearest cell centroid in screen space → show overlay
 let currentProjView=null;
+let currentRotM=null;
 
 function projectToScreen(worldPos){
   if(!currentProjView)return null;
@@ -1705,13 +2128,283 @@ function pickCell(mx,my){
   return best;
 }
 
+// ─── SWARM→BROOD ROUTING PANEL ───────────────────────────────────────────────
+// Visible only when cell number overlay (N) is active
+// Shows SWARM cells as a grid; click one to select it as mapping source
+// Then click BROOD cells on the organism to assign/unassign them
+
+const SWARM_MODULE_NAMES = ['—','Osc','Smp','Flt','Dly','Rvb','Env','Rte','Lfo','Seq','Grn','AIn','OvD'];
+
+let selectedSwarmCell = -1; // which SWARM cell is being mapped
+
+const routingPanel = document.createElement('div');
+routingPanel.id = 'routing-panel';
+routingPanel.style.cssText = 'display:block;position:absolute;top:50px;left:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:300px';
+routingPanel.innerHTML = `
+  <div style="font-size:11px;letter-spacing:0.18em;color:rgba(220,178,70,0.92);text-transform:uppercase;margin-bottom:6px;font-family:monospace">swarm → brood routing</div>
+  <div style="font-size:9px;letter-spacing:0.1em;color:rgba(200,158,62,0.70);text-transform:uppercase;margin-bottom:12px;font-family:monospace">select swarm cell · then click brood cells</div>
+  <div id="rp-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px"></div>
+  <div id="rp-info" style="font-size:9px;color:rgba(210,170,65,0.85);font-family:monospace;margin-bottom:12px;min-height:18px;line-height:1.5"></div>
+  <div style="display:flex;gap:8px">
+    <button id="rp-global" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.70);background:none;border:0.5px solid rgba(180,140,50,0.28);border-radius:4px;padding:6px 14px;cursor:pointer;width:100%;margin-bottom:6px">global: off</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <span style="font:400 9px monospace;color:rgba(172,132,50,0.55);text-transform:uppercase;letter-spacing:0.12em;min-width:32px">face</span>
+    <select id="rp-face" style="flex:1;font:400 9px monospace;background:rgba(10,8,20,0.9);color:rgba(210,170,65,0.85);border:0.5px solid rgba(180,140,50,0.28);border-radius:3px;padding:4px 6px">
+      <option value="0">0 — +X</option>
+      <option value="1">1 — +Y</option>
+      <option value="2">2 — -X+Y</option>
+      <option value="3">3 — -X</option>
+      <option value="4">4 — -Y</option>
+      <option value="5">5 — +X-Y</option>
+    </select>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+    <span style="font:400 9px monospace;color:rgba(172,132,50,0.55);text-transform:uppercase;letter-spacing:0.12em;min-width:32px">sprd</span>
+    <input type="range" id="rp-spread" min="0" max="1" step="0.01" value="1" style="flex:1;accent-color:rgba(210,164,54,0.7)">
+    <span id="rp-spread-val" style="font:400 9px monospace;color:rgba(172,132,50,0.55);min-width:28px">1.00</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button id="rp-clear" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.88);background:none;border:0.5px solid rgba(180,140,50,0.40);border-radius:4px;padding:6px 14px;cursor:pointer;flex:1">clear mapping</button>
+    <button id="rp-clearall" style="font:400 9px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(180,140,52,0.70);background:none;border:0.5px solid rgba(150,114,44,0.28);border-radius:4px;padding:6px 14px;cursor:pointer;flex:1">clear all</button>
+  </div>
+`;
+document.body.appendChild(routingPanel);
+
+function refreshRoutingPanel() {
+  const grid = document.getElementById('rp-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (let s = 0; s < SWARM_CELLS; s++) {
+    const btn = document.createElement('button');
+    const modName = SWARM_MODULE_NAMES[swarmCellType[s]] || '?';
+    const hasMapping = swarmToBrood[s] !== null;
+    const isActive = swarmCellActive[s];
+    const isSel = s === selectedSwarmCell;
+    btn.textContent = s;
+    btn.title = `SWARM ${s}: ${modName}${hasMapping?' (mapped)':''}`;
+    btn.style.cssText = `font:400 9px monospace;padding:4px 0;cursor:pointer;border-radius:3px;text-align:center;` +
+      `background:${isSel ? 'rgba(210,164,54,0.35)' : hasMapping ? 'rgba(120,90,20,0.25)' : 'rgba(20,15,5,0.5)'};` +
+      `color:${isSel ? 'rgba(240,190,70,0.95)' : isActive ? 'rgba(180,140,50,0.75)' : 'rgba(100,80,30,0.35)'};` +
+      `border:0.5px solid ${isSel ? 'rgba(210,164,54,0.5)' : hasMapping ? 'rgba(160,120,40,0.3)' : 'rgba(80,60,20,0.2)'};`;
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      selectedSwarmCell = selectedSwarmCell === s ? -1 : s;
+      refreshRoutingPanel();
+    });
+    grid.appendChild(btn);
+  }
+  // Info line
+  const info = document.getElementById('rp-info');
+  if (selectedSwarmCell >= 0) {
+    const mapped = swarmToBrood[selectedSwarmCell];
+    const modName = SWARM_MODULE_NAMES[swarmCellType[selectedSwarmCell]] || '?';
+    if (mapped !== null) {
+      info.textContent = `S${selectedSwarmCell} (${modName}) → B[${mapped.join(',')}]`;
+    } else {
+      info.textContent = `S${selectedSwarmCell} (${modName}) → broadcast (all cells)`;
+    }
+  } else {
+    info.textContent = 'no swarm cell selected';
+  }
+  const globalBtn = document.getElementById('rp-global');
+  if (globalBtn) {
+    const isGlobal = selectedSwarmCell >= 0 && swarmGlobal[selectedSwarmCell];
+    globalBtn.textContent = selectedSwarmCell >= 0 ? (isGlobal ? 'global: on' : 'global: off') : 'global: —';
+    globalBtn.style.color = isGlobal ? 'rgba(240,200,80,0.95)' : 'rgba(210,168,64,0.70)';
+    globalBtn.style.background = isGlobal ? 'rgba(210,164,54,0.15)' : 'none';
+  }
+  // Sync face/spread controls to selected cell
+  const faceEl   = document.getElementById('rp-face');
+  const spreadEl = document.getElementById('rp-spread');
+  const spreadVal= document.getElementById('rp-spread-val');
+  const hasCell  = selectedSwarmCell >= 0;
+  if (faceEl)   { faceEl.value    = hasCell ? swarmSpatialFace[selectedSwarmCell]   : 0; faceEl.disabled   = !hasCell; }
+  if (spreadEl) { spreadEl.value  = hasCell ? swarmSpatialSpread[selectedSwarmCell] : 1; spreadEl.disabled = !hasCell; }
+  if (spreadVal){ spreadVal.textContent = hasCell ? swarmSpatialSpread[selectedSwarmCell].toFixed(2) : '1.00'; }
+}
+
+
+const inspectorEl = document.createElement('div');
+inspectorEl.id = 'inspector';
+inspectorEl.style.cssText = 'display:block;position:absolute;top:50px;right:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:200px;max-height:90vh;overflow-y:auto';
+inspectorEl.innerHTML = `
+  <div id="ins-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:10px;font-family:monospace">no cell selected</div>
+
+  <!-- MEDIA SECTION -->
+  <div id="ins-media" style="display:none">
+    <button id="ins-load" style="font:400 7.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.70);background:none;border:0.5px solid rgba(180,140,50,0.28);border-radius:4px;padding:5px 10px;cursor:pointer;width:100%;margin-bottom:6px">load video / image</button>
+    <button id="ins-all" style="font:400 7.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.70);background:none;border:0.5px solid rgba(180,140,50,0.28);border-radius:4px;padding:5px 10px;cursor:pointer;width:100%;margin-bottom:6px;display:none">assign to all</button>
+    <button id="ins-clear" style="font:400 7.5px monospace;letter-spacing:0.12em;text-transform:uppercase;color:rgba(210,168,64,0.70);background:none;border:0.5px solid rgba(180,140,50,0.28);border-radius:4px;padding:5px 10px;cursor:pointer;width:100%;margin-bottom:6px;display:none">clear</button>
+    <div id="ins-media-params" style="display:none">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">opacity</div>
+      <input type="range" id="ins-alpha" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
+        <button id="ins-rev" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">rev</button>
+        <button id="ins-loop" style="font:400 7px monospace;color:rgba(210,164,54,0.8);background:none;border:0.5px solid rgba(210,164,54,0.35);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">loop</button>
+        <button id="ins-ping" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">ping</button>
+      </div>
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">pitch <span id="ins-pitch-val">0</span>st</div>
+      <input type="range" id="ins-pitch" min="-24" max="24" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">fine <span id="ins-fine-val">0</span>ct</div>
+      <input type="range" id="ins-fine" min="-100" max="100" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">start / end</div>
+      <div style="display:flex;gap:4px;margin-bottom:6px">
+        <input type="range" id="ins-start" min="0" max="1" step="0.01" value="0" style="-webkit-appearance:none;flex:1;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer">
+        <input type="range" id="ins-end" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;flex:1;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer">
+      </div>
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">bit depth <span id="ins-bitdepth-val">16</span></div>
+      <input type="range" id="ins-bitdepth" min="4" max="16" step="1" value="16" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">frame divide <span id="ins-srdivide-val">1</span></div>
+      <input type="range" id="ins-srdivide" min="1" max="32" step="1" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">granular</div>
+      <div style="display:flex;gap:4px;margin-bottom:8px">
+        <button id="ins-gran" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">gran off</button>
+      </div>
+      <div id="ins-gran-params" style="display:none">
+        <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">size</div>
+        <input type="range" id="ins-gran-size" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+        <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">density</div>
+        <input type="range" id="ins-gran-density" min="0" max="1" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+        <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">scatter</div>
+        <input type="range" id="ins-gran-scatter" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+        <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">speed</div>
+        <input type="range" id="ins-gran-speed" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+        <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">ghost</div>
+        <input type="range" id="ins-gran-ghost" min="0" max="1" step="0.01" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+      </div>
+    </div>
+    <input type="file" id="ins-file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,image/jpeg,image/png,image/gif,image/webp,.mp4,.mov,.webm,.m4v,.jpg,.jpeg,.png,.gif,.webp" style="display:none">
+  </div>
+
+  <!-- OSC SECTION -->
+  <div id="ins-osc" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:4px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace;margin-bottom:6px">oscillator</div>
+    <div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap" id="ins-osc-shapes">
+      <button data-shape="sine"   style="font:400 7px monospace;color:rgba(210,164,54,0.9);background:rgba(210,164,54,0.07);border:0.5px solid rgba(210,164,54,0.45);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sin</button>
+      <button data-shape="square" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sqr</button>
+      <button data-shape="saw"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">saw</button>
+      <button data-shape="tri"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">tri</button>
+      <button data-shape="pulse"  style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">pls</button>
+    </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">freq <span id="ins-osc-freq-val">1.00</span> hz</div>
+    <input type="range" id="ins-osc-freq" min="0.01" max="20" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">amp</div>
+    <input type="range" id="ins-osc-amp" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">phase</div>
+    <input type="range" id="ins-osc-phase" min="0" max="360" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div id="ins-osc-pw-row" style="display:none">
+      <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">pulse width</div>
+      <input type="range" id="ins-osc-pw" min="0.01" max="0.99" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    </div>
+    <div style="display:flex;gap:4px">
+      <button id="ins-osc-toggle" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">osc off</button>
+    </div>
+  </div>
+
+  <!-- LFO SECTION -->
+  <div id="ins-lfo" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:4px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace;margin-bottom:6px">lfo</div>
+    <div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap" id="ins-lfo-shapes">
+      <button data-shape="sine"   style="font:400 7px monospace;color:rgba(210,164,54,0.9);background:rgba(210,164,54,0.07);border:0.5px solid rgba(210,164,54,0.45);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sin</button>
+      <button data-shape="square" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">sqr</button>
+      <button data-shape="saw"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">saw</button>
+      <button data-shape="tri"    style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">tri</button>
+    </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">rate <span id="ins-lfo-rate-val">1.00</span> hz</div>
+    <input type="range" id="ins-lfo-rate" min="0.01" max="20" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">depth</div>
+    <input type="range" id="ins-lfo-depth" min="0" max="1" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap" id="ins-lfo-modes">
+      <button data-mode="both"  style="font:400 7px monospace;color:rgba(210,164,54,0.9);background:rgba(210,164,54,0.07);border:0.5px solid rgba(210,164,54,0.45);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">both</button>
+      <button data-mode="push"  style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">push</button>
+      <button data-mode="color" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">color</button>
+    </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">face</div>
+    <select id="ins-lfo-face" style="width:100%;font:400 9px monospace;background:rgba(10,8,20,0.9);color:rgba(210,170,65,0.85);border:0.5px solid rgba(180,140,50,0.28);border-radius:3px;padding:4px 6px;margin-bottom:6px">
+      <option value="0">0 — uniform</option>
+      <option value="1">1 — +Y</option>
+      <option value="2">2 — -X+Y</option>
+      <option value="3">3 — -X</option>
+      <option value="4">4 — -Y</option>
+      <option value="5">5 — +X-Y</option>
+    </select>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">spread <span id="ins-lfo-spread-val">1.00</span></div>
+    <input type="range" id="ins-lfo-spread" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="display:flex;gap:4px">
+      <button id="ins-lfo-toggle" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">lfo off</button>
+    </div>
+  </div>
+
+  <!-- DELAY SECTION -->
+  <div id="ins-delay" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:4px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace;margin-bottom:6px">delay</div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">time <span id="ins-delay-time-val">250</span>ms</div>
+    <input type="range" id="ins-delay-time" min="1" max="2000" step="1" value="250" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">feedback</div>
+    <input type="range" id="ins-delay-fb" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">mix</div>
+    <input type="range" id="ins-delay-mix" min="0" max="1" step="0.01" value="0.5" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="display:flex;gap:4px">
+      <button id="ins-delay-ping" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">pingpong off</button>
+    </div>
+  </div>
+
+  <!-- REVERB SECTION -->
+  <div id="ins-reverb" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:4px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace;margin-bottom:6px">reverb</div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">room</div>
+    <input type="range" id="ins-reverb-room" min="0" max="1" step="0.01" value="0.55" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">damp</div>
+    <input type="range" id="ins-reverb-damp" min="0" max="1" step="0.01" value="0.4" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">wet</div>
+    <input type="range" id="ins-reverb-wet" min="0" max="1" step="0.01" value="0.55" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+  </div>
+`;
+document.body.appendChild(inspectorEl);
+
+document.getElementById('rp-clear').addEventListener('click', e => {
+  e.stopPropagation();
+  if (selectedSwarmCell < 0) return;
+  swarmToBrood[selectedSwarmCell] = null;
+  rebuildBroodToSwarm();
+  refreshRoutingPanel();
+});
+
+document.getElementById('rp-clearall').addEventListener('click', e => {
+  e.stopPropagation();
+  for (let s = 0; s < SWARM_CELLS; s++) swarmToBrood[s] = null;
+  selectedSwarmCell = -1;
+  rebuildBroodToSwarm();
+  refreshRoutingPanel();
+});
+document.getElementById('rp-global').addEventListener('click', e => {
+  e.stopPropagation();
+  if (selectedSwarmCell < 0) return;
+  swarmGlobal[selectedSwarmCell] = swarmGlobal[selectedSwarmCell] ? 0 : 1;
+  refreshRoutingPanel();
+});
+
+document.getElementById('rp-face').addEventListener('change', e => {
+  e.stopPropagation();
+  if (selectedSwarmCell < 0) return;
+  swarmSpatialFace[selectedSwarmCell] = parseInt(e.target.value);
+});
+
+document.getElementById('rp-spread').addEventListener('input', function() {
+  this.closest && this.closest('#routing-panel') && this.stopPropagation && this.stopPropagation();
+  if (selectedSwarmCell < 0) return;
+  swarmSpatialSpread[selectedSwarmCell] = parseFloat(this.value);
+  document.getElementById('rp-spread-val').textContent = parseFloat(this.value).toFixed(2);
+});
+
 // ─── CELL OVERLAY UI ──────────────────────────────────────────────────────────
 let activeCell=-1;
 
 // Inject overlay HTML
 const overlayEl=document.createElement('div');
 overlayEl.id='cell-overlay';
-overlayEl.style.cssText='display:none;position:absolute;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.28);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:170px';
+overlayEl.style.cssText='display:none;position:absolute;z-index:50;background:rgba(3,2,10,0.94);border:0.5px solid rgba(160,118,42,0.28);border-radius:8px;padding:14px 16px;pointer-events:all;min-width:180px;max-width:220px;max-height:90vh;overflow-y:auto';
 overlayEl.innerHTML=`
   <div id="ov-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:10px;font-family:monospace">cell 0 · shell 0</div>
   <button id="ov-load" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(210,164,54,0.65);background:none;border:0.5px solid rgba(210,164,54,0.25);border-radius:3px;padding:5px 10px;cursor:pointer;display:block;width:100%;margin-bottom:6px">load video / image</button>
@@ -1720,11 +2413,25 @@ overlayEl.innerHTML=`
   <div id="ov-controls" style="display:none">
     <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:4px;font-family:monospace">opacity</div>
     <input type="range" id="ov-alpha" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:8px">
-    <div style="display:flex;gap:4px;margin-bottom:8px">
+    <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
       <button id="ov-rev" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">rev</button>
       <button id="ov-loop" style="font:400 7px monospace;color:rgba(210,164,54,0.8);background:none;border:0.5px solid rgba(210,164,54,0.35);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">loop</button>
+      <button id="ov-ping" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">ping</button>
       <button id="ov-gran" style="font:400 7px monospace;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:2px;padding:3px 6px;cursor:pointer;text-transform:uppercase">gran</button>
     </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">pitch <span id="ov-pitch-val">0</span>st</div>
+    <input type="range" id="ov-pitch" min="-24" max="24" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">fine <span id="ov-speed-val">0</span>ct</div>
+    <input type="range" id="ov-speed" min="-100" max="100" step="1" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">start / end</div>
+    <div style="display:flex;gap:4px;margin-bottom:6px">
+      <input type="range" id="ov-start" min="0" max="1" step="0.01" value="0" style="-webkit-appearance:none;flex:1;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer">
+      <input type="range" id="ov-end" min="0" max="1" step="0.01" value="1" style="-webkit-appearance:none;flex:1;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer">
+    </div>
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">bit depth <span id="ov-bitdepth-val">16</span></div>
+    <input type="range" id="ov-bitdepth" min="4" max="16" step="1" value="16" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
+    <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">frame divide <span id="ov-srdivide-val">1</span></div>
+    <input type="range" id="ov-srdivide" min="1" max="32" step="1" value="1" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
     <div id="ov-gran-controls" style="display:none">
       <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:3px;font-family:monospace">size</div>
       <input type="range" id="ov-grain-size" min="0" max="1" step="0.01" value="0.3" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:6px">
@@ -1738,7 +2445,7 @@ overlayEl.innerHTML=`
       <input type="range" id="ov-grain-ghost" min="0" max="1" step="0.01" value="0" style="-webkit-appearance:none;width:100%;height:1.5px;background:rgba(160,118,42,0.18);border-radius:1px;cursor:pointer;margin-bottom:4px">
     </div>
   </div>
-  <input type="file" id="ov-file" accept="video/*,image/*" style="display:none">
+  <input type="file" id="ov-file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,image/jpeg,image/png,image/gif,image/webp,.mp4,.mov,.webm,.m4v,.jpg,.jpeg,.png,.gif,.webp" style="display:none">
   <button id="ov-osc" style="font:400 7.5px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.5);background:none;border:0.5px solid rgba(172,132,50,0.18);border-radius:3px;padding:5px 10px;cursor:pointer;display:block;width:100%;margin-bottom:6px">oscillator</button>
   <div id="ov-osc-controls" style="display:none;border-top:0.5px solid rgba(160,118,42,0.15);padding-top:8px;margin-top:2px">
     <div style="font-size:7px;letter-spacing:0.1em;color:rgba(150,114,44,0.38);text-transform:uppercase;margin-bottom:4px;font-family:monospace">shape</div>
@@ -1772,6 +2479,17 @@ const ovCtrl=document.getElementById('ov-controls');
 const ovAlpha=document.getElementById('ov-alpha');
 const ovRev=document.getElementById('ov-rev');
 const ovLoop=document.getElementById('ov-loop');
+const ovPing=document.getElementById('ov-ping');
+const ovPitch=document.getElementById('ov-pitch');
+const ovPitchVal=document.getElementById('ov-pitch-val');
+const ovSpeed=document.getElementById('ov-speed');
+const ovSpeedVal=document.getElementById('ov-speed-val');
+const ovStart=document.getElementById('ov-start');
+const ovEnd=document.getElementById('ov-end');
+const ovBitDepth=document.getElementById('ov-bitdepth');
+const ovBitDepthVal=document.getElementById('ov-bitdepth-val');
+const ovSrDivide=document.getElementById('ov-srdivide');
+const ovSrDivideVal=document.getElementById('ov-srdivide-val');
 const ovFile=document.getElementById('ov-file');
 const ovClose=document.getElementById('ov-close');
 
@@ -1784,6 +2502,17 @@ function showOverlay(ci,sx,sy){
   ovCtrl.style.display=m.loaded?'block':'none';
   if(m.loaded){
     ovAlpha.value=m.alpha;
+    ovPitch.value=m.pitchOffset;
+    ovPitchVal.textContent=m.pitchOffset;
+    ovSpeed.value=m.finetune;
+    ovSpeedVal.textContent=m.finetune+'ct';
+    ovStart.value=m.startT;
+    ovEnd.value=m.endT;
+    ovBitDepth.value=m.bitDepth;
+    ovBitDepthVal.textContent=m.bitDepth;
+    ovSrDivide.value=m.srDivide;
+    ovSrDivideVal.textContent=m.srDivide;
+    ovPing.style.color=m.pingpong?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
     const ovGran=document.getElementById('ov-gran');
     const ovGranCtrl=document.getElementById('ov-gran-controls');
     ovGran.style.color=m.granular?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
@@ -1797,9 +2526,14 @@ function showOverlay(ci,sx,sy){
   }
   const ox=Math.min(sx+14,window.innerWidth-210);
   const oy=Math.min(sy-10,window.innerHeight-280);
-  overlayEl.style.left=Math.max(8,ox)+'px';
-  overlayEl.style.top=Math.max(8,oy)+'px';
   overlayEl.style.display='block';
+  // Clamp so overlay stays fully visible
+  const oW=overlayEl.offsetWidth||200;
+  const oH=overlayEl.offsetHeight||400;
+  const clampedX=Math.min(Math.max(8,ox), window.innerWidth-oW-8);
+  const clampedY=Math.min(Math.max(8,oy), window.innerHeight-oH-8);
+  overlayEl.style.left=clampedX+'px';
+  overlayEl.style.top=clampedY+'px';
   syncOscOverlay(ci);
 }
 function hideOverlay(){overlayEl.style.display='none';activeCell=-1;}
@@ -1817,6 +2551,11 @@ ovAll.addEventListener('click',()=>{
     tm.image=m.image;
     tm.loaded=true;
     tm.alpha=m.alpha;
+    tm.level=m.level;
+    tm.startT=m.startT;tm.endT=m.endT;
+    tm.reverse=m.reverse;tm.pingpong=m.pingpong;
+    tm.finetune=m.finetune;tm.pitchOffset=m.pitchOffset;
+    tm.bitDepth=m.bitDepth;tm.srDivide=m.srDivide;
     tm.granular=m.granular;
     tm.grainSize=m.grainSize;
     tm.grainDensity=m.grainDensity;
@@ -1829,9 +2568,22 @@ ovAll.addEventListener('click',()=>{
 });
 ovFile.addEventListener('change',e=>{
   const f=e.target.files[0];if(!f||activeCell<0)return;
-  loadMediaForCell(activeCell,f,pendingAssignAll);
+  const ci=activeCell;
+  const ox=parseInt(overlayEl.style.left);
+  const oy=parseInt(overlayEl.style.top);
+  loadMediaForCell(ci,f,pendingAssignAll);
   e.target.value='';
-  setTimeout(()=>showOverlay(activeCell,parseInt(overlayEl.style.left),parseInt(overlayEl.style.top)),300);
+  // Poll until loaded (async canplay/onload), then refresh overlay
+  let attempts=0;
+  const poll=()=>{
+    attempts++;
+    if(cellMedia[ci].loaded||attempts>40){
+      if(activeCell===ci) showOverlay(ci,ox,oy);
+    } else {
+      setTimeout(poll,100);
+    }
+  };
+  setTimeout(poll,100);
 });
 ovClear.addEventListener('click',()=>{
   if(activeCell<0)return;
@@ -1843,10 +2595,45 @@ ovClear.addEventListener('click',()=>{
   hideOverlay();
 });
 ovAlpha.addEventListener('input',()=>{if(activeCell>=0)cellMedia[activeCell].alpha=parseFloat(ovAlpha.value);});
+ovPing.addEventListener('click',()=>{
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  m.pingpong=!m.pingpong;
+  ovPing.style.color=m.pingpong?'rgba(210,164,54,0.9)':'rgba(172,132,50,0.5)';
+});
+ovPitch.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellMedia[activeCell].pitchOffset=parseInt(this.value);
+  ovPitchVal.textContent=this.value;
+});
+ovSpeed.addEventListener('input',function(){
+  if(activeCell<0)return;
+  const m=cellMedia[activeCell];
+  m.finetune=parseFloat(this.value);
+  ovSpeedVal.textContent=this.value+'ct';
+});
+ovStart.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellMedia[activeCell].startT=Math.min(parseFloat(this.value),cellMedia[activeCell].endT-0.01);
+});
+ovEnd.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellMedia[activeCell].endT=Math.max(parseFloat(this.value),cellMedia[activeCell].startT+0.01);
+});
+ovBitDepth.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellMedia[activeCell].bitDepth=parseInt(this.value);
+  ovBitDepthVal.textContent=this.value;
+});
+ovSrDivide.addEventListener('input',function(){
+  if(activeCell<0)return;
+  cellMedia[activeCell].srDivide=parseInt(this.value);
+  ovSrDivideVal.textContent=this.value;
+});
 ovRev.addEventListener('click',()=>{
   if(activeCell<0)return;
   const m=cellMedia[activeCell];m.reverse=!m.reverse;
-  if(m.video) m.video.playbackRate=m.reverse?-Math.abs(m.rate):Math.abs(m.rate);
+  if(m.video){ const _tc=m.finetune+m.pitchOffset*100; m.video.playbackRate=Math.max(0.0625,Math.abs(m.rate)*Math.pow(2,_tc/1200)); }
 });
 ovLoop.addEventListener('click',()=>{
   if(activeCell<0)return;
@@ -1947,17 +2734,36 @@ let mouseDownPos=null;
 document.addEventListener('mousedown',e2=>{mouseDownPos=[e2.clientX,e2.clientY];});
 document.addEventListener('click',e=>{
   if(overlayEl.contains(e.target)||document.getElementById('audio-prompt').contains(e.target))return;
+  if(routingPanel.contains(e.target))return;
   // Ignore if this was a drag (moved more than 5px)
   if(mouseDownPos&&Math.hypot(e.clientX-mouseDownPos[0],e.clientY-mouseDownPos[1])>5)return;
+
+  // Routing mode: assign clicked BROOD cell to selected SWARM cell
+  if(showCellNumbers && selectedSwarmCell >= 0) {
+    const ci = pickCell(e.clientX, e.clientY);
+    if(ci >= 0) {
+      if(swarmToBrood[selectedSwarmCell] === null) swarmToBrood[selectedSwarmCell] = [];
+      const arr = swarmToBrood[selectedSwarmCell];
+      const idx = arr.indexOf(ci);
+      if(idx >= 0) arr.splice(idx, 1); // toggle off
+      else arr.push(ci);               // toggle on
+      // If empty after removal, revert to null (default cluster)
+      if(arr.length === 0) swarmToBrood[selectedSwarmCell] = null;
+      rebuildBroodToSwarm();
+      refreshRoutingPanel();
+    }
+    return;
+  }
+
   if(overlayEl.style.display!=='none'){hideOverlay();return;}
   const ci=pickCell(e.clientX,e.clientY);
   if(ci>=0) showOverlay(ci,e.clientX,e.clientY);
 });
 
 // ─── CAMERA ──────────────────────────────────────────────────────────────────
-let camMode='auto';
+let camSpeed = 0.5;
 // Auto: slow cinematic orbit
-let autoYaw=0,autoPitch=0.18; // slight upward pitch so we look slightly down at colony
+// Auto cam drives rot quaternion directly — drag always compounds on top
 // Manual: trackball
 const quat={
   id:()=>new Float32Array([0,0,0,1]),
@@ -1986,16 +2792,9 @@ let rot=quat.id(),vel=[0,0];
 let camZ=22,tCamZ=22;
 let dragging=false,lastM=null;
 
-document.getElementById('btn-auto').addEventListener('click',()=>{
-  camMode='auto';
-  document.getElementById('btn-auto').classList.add('active');
-  document.getElementById('btn-manual').classList.remove('active');
-});
-document.getElementById('btn-manual').addEventListener('click',()=>{
-  camMode='manual';
-  document.getElementById('btn-manual').classList.add('active');
-  document.getElementById('btn-auto').classList.remove('active');
-  vel=[0,0];
+document.getElementById('s-camspeed').addEventListener('input',function(){
+  camSpeed=parseFloat(this.value);
+  document.getElementById('v-camspeed').textContent=camSpeed.toFixed(2);
 });
 
 function applyDrag(dx,dy){
@@ -2007,12 +2806,12 @@ function applyDrag(dx,dy){
 document.addEventListener('mousedown',e=>{
   if(document.getElementById('audio-prompt').style.display!=='none')return;
   // Don't start drag if clicking on UI controls
-  if(e.target.closest('#ui,#audio-switch,#preset-media-panel,#face-overlay'))return;
+  if(e.target.closest('#ui,#audio-switch,#preset-media-panel,#face-overlay,#cell-overlay'))return;
   dragging=true;lastM=[e.clientX,e.clientY];vel=[0,0];
 });
 document.addEventListener('mousemove',e=>{
   if(!dragging||!lastM)return;
-  if(camMode==='manual') applyDrag(e.clientX-lastM[0],e.clientY-lastM[1]);
+  applyDrag(e.clientX-lastM[0],e.clientY-lastM[1]);
   lastM=[e.clientX,e.clientY];
 });
 document.addEventListener('mouseup',()=>{dragging=false;lastM=null;});
@@ -2029,7 +2828,7 @@ document.addEventListener('touchstart',e=>{
 },{passive:true});
 document.addEventListener('touchmove',e=>{
   if(e.touches.length===1&&dragging&&lastM){
-    if(camMode==='manual') applyDrag(e.touches[0].clientX-lastM[0],e.touches[0].clientY-lastM[1]);
+    applyDrag(e.touches[0].clientX-lastM[0],e.touches[0].clientY-lastM[1]);
     lastM=[e.touches[0].clientX,e.touches[0].clientY];
   } else if(e.touches.length===2&&lastTD){
     const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
@@ -2111,27 +2910,29 @@ function frame(){
   }
 
   processAudio();
+  applySwarmRouting();
   updateColonyState();
 
   // Camera
   const asp=W/H;
   const proj=m4.persp(0.52,asp,0.05,200);
-  let rotM;
-  if(camMode==='auto'){
-    // Cinematic drift — gentle multi-axis orbit, audio speeds it up
-    const spd=0.0006+overallEnergy*0.0018+P.waggle*0.0022;
-    autoYaw+=spd*(1+P.risk*0.6);
-    autoPitch+=spd*0.23*Math.sin(t_*0.07); // slowly nods
-    autoPitch=Math.max(-0.45,Math.min(0.45,autoPitch));
-    const qY=quat.fromAA(0,1,0,autoYaw);
-    const qX=quat.fromAA(1,0,0,autoPitch);
-    rotM=quat.toM4(quat.norm(quat.mul(qX,qY)));
-  } else {
-    if(!dragging&&(Math.abs(vel[0])>0.01||Math.abs(vel[1])>0.01)){
-      applyDrag(vel[0],vel[1]);vel[0]*=0.92;vel[1]*=0.92;
-    }
-    rotM=quat.toM4(rot);
+  // Auto cam: apply small incremental rotations to rot quaternion each frame
+  // Drag always works and compounds naturally — no mode switching needed
+  if(camSpeed>0.001){
+    const spd=(0.008+overallEnergy*0.006+P.waggle*0.006)*camSpeed;
+    // Multi-axis orbit: yaw + pitch wave + roll wave at different frequencies
+    const yawRate   = spd*(1.0+P.risk*0.4);
+    const pitchRate = spd*0.7*Math.sin(t_*0.11);
+    const rollRate  = spd*0.5*Math.sin(t_*0.07+1.3);
+    rot = quat.norm(quat.mul(quat.fromAA(0,1,0,yawRate),   rot));
+    rot = quat.norm(quat.mul(quat.fromAA(1,0,0,pitchRate), rot));
+    rot = quat.norm(quat.mul(quat.fromAA(0,0,1,rollRate),  rot));
   }
+  // Drag inertia — always applied regardless of cam speed
+  if(!dragging&&(Math.abs(vel[0])>0.01||Math.abs(vel[1])>0.01)){
+    applyDrag(vel[0],vel[1]);vel[0]*=0.92;vel[1]*=0.92;
+  }
+  const rotM=quat.toM4(rot);
 
   const view=m4.trans(0,0,-camZ);
   const mv=m4.mul(view,rotM);
@@ -2139,10 +2940,73 @@ function frame(){
 
   // ── FEEDBACK PING-PONG ──────────────────────────────────────────────────
   const rk=P.risk;
-  const useTrails=trailAmount>0.001||echoAmount>0.001;
+
+  // Accumulate delay→trail and reverb→echo from active SWARM cells
+  let _oscTrail = trailAmount, _oscEcho = echoAmount;
+  for(let s=0;s<SWARM_CELLS;s++){
+    const d=cellDelay[s];
+    if(d.active&&d.mix>0.001){ const tN=Math.sqrt(d.time/2000); _oscTrail=Math.max(_oscTrail,Math.min(0.97,0.5+tN*0.45+d.feedback*0.08)); }
+    const r=cellReverb[s];
+    if(r.active) _oscEcho=Math.max(_oscEcho,r.wet);
+  }
+  const useTrails=_oscTrail>0.001||_oscEcho>0.001;
+
+  // ── RISK DESTABILISATION ─────────────────────────────────────────────────
+  const rk2 = P.risk; // alias for clarity
+  if(rk2 > 0.3){
+    const riskExcess = (rk2 - 0.3) / 0.7; // 0..1 above threshold
+
+    // Cross-feed: energy bleeds to random neighbours, reach scales with foraging
+    if(rk2 > 0.3 && Math.random() < riskExcess * 0.15 * (0.5 + P.foraging)){
+      const srcCell = Math.floor(Math.random() * CELLS.length);
+      if(cellActive[srcCell] && cellEnergies[srcCell] > 0.1){
+        const nbrs = ADJ[srcCell];
+        if(nbrs.length > 0){
+          let dst = nbrs[Math.floor(Math.random() * nbrs.length)];
+          // High foraging: occasionally hop a second time
+          if(P.foraging > 0.6 && Math.random() < (P.foraging - 0.6) * 2.0 && ADJ[dst].length > 0){
+            dst = ADJ[dst][Math.floor(Math.random() * ADJ[dst].length)];
+          }
+          cellEnergies[dst] = Math.min(1, cellEnergies[dst] + cellEnergies[srcCell] * riskExcess * 0.4);
+        }
+      }
+    }
+
+    // Spontaneous energy bursts in random cells at high risk
+    if(rk2 > 0.6 && Math.random() < (rk2 - 0.6) * 0.08){
+      const burstCell = Math.floor(Math.random() * CELLS.length);
+      if(cellActive[burstCell]){
+        cellEnergies[burstCell] = Math.min(1, cellEnergies[burstCell] + Math.random() * (rk2 - 0.6) * 1.2);
+      }
+    }
+
+    // Route noise: stochastically perturb swarmRouteMatrix weights
+    if(rk2 > 0.5 && Math.random() < riskExcess * 0.05){
+      const s = Math.floor(Math.random() * SWARM_CELLS);
+      const d = Math.floor(Math.random() * SWARM_CELLS);
+      if(swarmRouteMatrix[s][d] > 0.01){
+        riskRouteNoise[s * SWARM_CELLS + d] = (Math.random() - 0.5) * riskExcess * 0.3;
+      }
+    }
+    // Decay route noise slowly
+    for(let i=0;i<riskRouteNoise.length;i++) riskRouteNoise[i]*=0.97;
+
+    // LFO phase scramble at extreme risk — briefly shifts spatial phase
+    if(rk2 > 0.8 && Math.random() < (rk2 - 0.8) * 0.12){
+      const s = Math.floor(Math.random() * SWARM_CELLS);
+      if(cellLfo[s].active) riskLfoShift[s] = (Math.random() - 0.5) * Math.PI * (rk2 - 0.8) * 4.0;
+    }
+    for(let i=0;i<riskLfoShift.length;i++) riskLfoShift[i]*=0.94;
+
+    // Whole-colony flood at extreme risk
+    if(rk2 > 0.85 && Math.random() < (rk2 - 0.85) * 0.04){
+      const flood = (rk2 - 0.85) * Math.random() * 0.5;
+      for(let i=0;i<CELLS.length;i++) if(cellActive[i]) cellEnergies[i]=Math.min(1,cellEnergies[i]+flood);
+    }
+  }
 
   if(useTrails){
-    const trailBase=ss3(0.0,1.0,trailAmount)*0.96;
+    const trailBase=ss3(0.0,1.0,_oscTrail)*0.96;
     const decay=Math.min(0.997, trailBase+ss3(0.2,1.0,rk)*0.06);
 
     // Render into fbWrite
@@ -2154,7 +3018,9 @@ function frame(){
     // Blit previous frame decayed — this is the background
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO);
     gl.depthMask(false);
-    if(fbInitialized) blitFB(texRead,decay,rk,echoAmount,t_);
+    // Pass minimum echo so trail has slight movement even without reverb
+    const _blitEcho = _oscEcho > 0.001 ? _oscEcho : (_oscTrail > 0.001 ? _oscTrail * 0.15 : 0);
+    if(fbInitialized) blitFB(texRead,decay,rk,_blitEcho,t_);
     else{gl.clearColor(0.007,0.004,0.016,1.0);gl.clear(gl.COLOR_BUFFER_BIT);}
     gl.depthMask(true);
   } else {
@@ -2182,6 +3048,12 @@ function frame(){
   gl.uniform1f(UL.risk,P.risk);
   gl.uniform1f(UL.smoke,P.smoke);
   gl.uniform1f(UL.maxShell,G.MAX_SHELL);
+  gl.uniform1f(UL.peelShell, labelShell < G.MAX_SHELL ? labelShell : G.MAX_SHELL);
+  gl.uniform1f(UL.inspectMode, showCellNumbers ? 1.0 : 0.0);
+  gl.uniform1f(UL.lfoPush,  0.0);
+  gl.uniform1f(UL.lfoColor, 0.0);
+  gl.uniform1f(UL.oscAmp,   0.0);
+  gl.uniform1f(UL.oscFreq,  0.5);
   gl.uniform1f(UL.alpha,1.0);
   gl.uniform1f(UL.trailsActive,useTrails?1.0:0.0);
   // Program density → transient scale: percussive = big punchy cells, washy = gentle
@@ -2201,6 +3073,7 @@ function frame(){
   // Update atlas FIRST (may rebind texture internally)
   updateAtlas();
   currentProjView=mvp; // for cell picking
+  currentRotM=rotM;   // for label face culling
 
   // Bind atlas texture on unit 0 — AFTER updateAtlas so it stays bound for draw
   gl.activeTexture(gl.TEXTURE0);
@@ -2216,22 +3089,83 @@ function frame(){
   if(useOsc) for(let i=0;i<oscCellTransient.length;i++) oscCellTransient[i]*=0.75;
 
   // ── OSCILLATOR CELLS: inject synthetic energy, bypassing audio ────────────
-  // Runs regardless of audio source — oscillator always wins for its own cell
-  for(let i=0;i<CELLS.length;i++){
-    if(cellOsc[i].active) cellEnergies[i]=oscWave(cellOsc[i],t_);
+  for(let s=0;s<SWARM_CELLS;s++){
+    if(!cellOsc[s].active) continue;
+    const energy = oscWave(cellOsc[s], t_);
+    const targets = broodCellsForSwarm(s);
+    for(let k=0;k<targets.length;k++) cellEnergies[targets[k]] = energy;
   }
+
+  // ── LFO CELLS ────────────────────────────────────────────────────────────
+  const dt = Math.min(0.05, 1/60);
+  // Advance all active LFO phases
+  const lfoVal = new Float32Array(SWARM_CELLS);
+  for(let s=0;s<SWARM_CELLS;s++){
+    if(!cellLfo[s].active) continue;
+    lfoVal[s] = lfoWave(cellLfo[s], dt);
+  }
+
+  // Per-BROOD-cell spatial LFO values — accumulated from all active LFO SWARM cells
+  // Each LFO cell can have a face/spread that creates a travelling wave across the colony
+  const broodLfoPush  = new Float32Array(CELLS.length);
+  const broodLfoColor = new Float32Array(CELLS.length);
+  for(let s=0;s<SWARM_CELLS;s++){
+    if(!cellLfo[s].active) continue;
+    const lfo    = cellLfo[s];
+    const spread = swarmSpatialSpread[s];
+    const face   = swarmSpatialFace[s];
+    const mode   = lfo.mode;
+    for(let i=0;i<CELLS.length;i++){
+      let lv;
+      if(spread > 0.98){
+        // Uniform — no spatial effect
+        lv = lfoVal[s];
+      } else {
+        // Spatial wave: phase-shift per cell based on face distance
+        const rawPhase = cellFacePhase[face][i]; // 0=at face, 1=opposite
+        const phaseShift = rawPhase * Math.PI * 2.0 * (1.0 - spread);
+        const p = ((lfo._phase * Math.PI * 2.0) - phaseShift + riskLfoShift[s] + 100*Math.PI) % (Math.PI * 2.0);
+        const rawV = Math.sin(p);
+        // Amplitude envelope: fade with distance when spread is low
+        const amp = Math.max(0, 1.0 - rawPhase * (1.0 - spread) * 1.5);
+        lv = rawV * lfo.depth * amp;
+      }
+      if(mode !== 'color') broodLfoPush[i]  += Math.max(0, lv);
+      if(mode !== 'push')  broodLfoColor[i] += lv;
+    }
+  }
+
+  // ── GLOBAL CELL ACCUMULATORS ──────────────────────────────────────────────
+  let globalOscAmp=0, globalOscFreq=0.5, globalOscCount=0;
+  for(let s=0;s<SWARM_CELLS;s++){
+    if(!swarmGlobal[s]) continue;
+    if(cellOsc[s].active){
+      const ov=oscWave(cellOsc[s],t_);
+      globalOscAmp+=ov*cellOsc[s].amp;
+      globalOscFreq+=Math.max(0,Math.min(1,(cellOsc[s].freq-0.01)/19.99));
+      globalOscCount++;
+    }
+  }
+  if(globalOscCount>1){ globalOscAmp/=globalOscCount; globalOscFreq/=globalOscCount; }
 
   const drawOrder=useTrails
     ? [...CELLS.keys()].sort((a,b)=>CELLS[b].shell-CELLS[a].shell)
     : [...CELLS.keys()];
+
+  // In inspect mode on shell 0, clear depth buffer so seed cell isn't blocked
+  if(labelShell === 0) gl.clear(gl.DEPTH_BUFFER_BIT);
+
   drawOrder.forEach(i=>{
-    const active=cellActive[i];
+    if(showCellNumbers ? CELLS[i].shell !== labelShell : CELLS[i].shell > labelShell) return;
+    const active = showCellNumbers && CELLS[i].shell === labelShell ? 1 : cellActive[i];
     // Oscillator cells: energy already written to cellEnergies[i] above
     const audioE=analyser
       ? cellEnergies[i]
       : idle*(0.5+0.5*Math.sin(idlePhase*0.5+i*0.41));
-    const e=cellOsc[i].active
-      ? cellEnergies[i]  // oscillator — already computed
+    const swarmForThis = swarmCellForBrood(i);
+    const hasOsc = swarmForThis >= 0 && cellOsc[swarmForThis].active;
+    const e=hasOsc
+      ? cellEnergies[i]  // oscillator energy already written above
       : useOsc
         ? (oscCellEnergy[i]>0.001 ? oscCellEnergy[i] : audioE * 0.3)
         : audioE;
@@ -2245,8 +3179,24 @@ function frame(){
     gl.uniform1f(UL.cellTransient,transient);
     gl.uniform1f(UL.cellMutation,cellMutation[i]);
     gl.uniform1f(UL.cellActive,active);
+    // LFO — use precomputed per-brood-cell spatial values
+    gl.uniform1f(UL.lfoPush,  Math.min(1, broodLfoPush[i]));
+    gl.uniform1f(UL.lfoColor, Math.max(-1, Math.min(1, broodLfoColor[i])));
+    // OSC colour — per cell
+    const oscSwarm = swarmCellForBrood(i);
+    const hasOscCell = oscSwarm >= 0 && cellOsc[oscSwarm].active;
+    let oscAmp = globalOscAmp, oscFreq = globalOscCount>0 ? globalOscFreq : 0.5;
+    if(hasOscCell && cellMedia[i].loaded){
+      const o=cellOsc[oscSwarm];
+      oscAmp=Math.min(1,oscAmp+oscWave(o,t_)*o.amp);
+      oscFreq=(oscFreq+Math.max(0,Math.min(1,(o.freq-0.01)/19.99)))*0.5;
+    }
+    gl.uniform1f(UL.oscAmp,  oscAmp);
+    gl.uniform1f(UL.oscFreq, oscFreq);
     gl.uniform1f(UL.hasMedia,m.loaded?1.0:0.0);
-    gl.uniform1f(UL.mediaAlpha,m.loaded?m.alpha:0.0);
+    gl.uniform1f(UL.mediaAlpha,m.loaded?(m.alpha*m.level):0.0);
+    gl.uniform1f(UL.bitDepth,m.loaded?m.bitDepth:16.0);
+    gl.uniform1f(UL.srDivide,m.loaded?m.srDivide:1.0);
     // Granular uniforms
     gl.uniform1f(UL.granular,m.granular?1.0:0.0);
     gl.uniform1f(UL.grainSize,m.grainSize);
@@ -2271,17 +3221,21 @@ function frame(){
   drawOrder.forEach(i=>{
     const m=cellMedia[i];
     if(!m.granular||!m.loaded||m.grainScatter<0.05) return;
+    if(showCellNumbers ? CELLS[i].shell !== labelShell : CELLS[i].shell > labelShell) return;
     const srcS=slotUVArr(i);
     const targets=m.grainScatter>=0.5
       ? [...CELLS.keys()].filter(ni=>ni!==i)
       : ADJ[i];
     targets.forEach(ni=>{
       if(!cellActive[ni]) return;
+      if(showCellNumbers ? CELLS[ni].shell !== labelShell : CELLS[ni].shell > labelShell) return;
       const isNbr=ADJ[i].includes(ni);
       const distFade=isNbr?1.0:Math.max(0,1.0-(m.grainScatter-0.5)*1.5);
       if(distFade<0.05) return;
       const ownNbrS=slotUVArr(ni);
       gl.uniform1f(UL.cellActive,1.0);
+      gl.uniform1f(UL.lfoPush, 0.0);
+      gl.uniform1f(UL.lfoColor, 0.0);
       gl.uniform1f(UL.cellEnergy,cellEnergies[ni]||0);
       gl.uniform1f(UL.cellTransient,0.0);
       gl.uniform1f(UL.cellMutation,cellMutation[ni]);
@@ -2323,8 +3277,450 @@ function frame(){
     const s=P.risk<0.3?'stable':P.risk<0.6?'elevated':P.risk<0.8?'critical':'deviant';
     document.getElementById('status').textContent=s;
   }
+
+  // Cell number overlay / shell indicator
+  if(showCellNumbers || labelShell < G.MAX_SHELL) drawCellLabels();
+
   requestAnimationFrame(frame);
 }
+// ─── CELL NUMBER OVERLAY ──────────────────────────────────────────────────────
+const labelCanvas = document.getElementById('label-canvas');
+const labelCtx    = labelCanvas.getContext('2d');
+let showCellNumbers = false;
+let labelShell = 3; // default to outermost shell
+const MAX_SHELL = 3; // shells 0..3
+
+// Keep label canvas sized to match main canvas
+function resizeLabelCanvas() {
+  labelCanvas.width  = canvas.clientWidth  * devicePixelRatio;
+  labelCanvas.height = canvas.clientHeight * devicePixelRatio;
+  labelCanvas.style.width  = canvas.clientWidth  + 'px';
+  labelCanvas.style.height = canvas.clientHeight + 'px';
+}
+resizeLabelCanvas();
+window.addEventListener('resize', resizeLabelCanvas);
+
+const broodToSwarm = new Int32Array(CELLS.length).fill(-1);
+function rebuildBroodToSwarm() {
+  broodToSwarm.fill(-1);
+  for (let s = 0; s < SWARM_CELLS; s++) {
+    if (swarmToBrood[s] === null) continue;
+    for (let k = 0; k < swarmToBrood[s].length; k++) broodToSwarm[swarmToBrood[s][k]] = s;
+  }
+}
+rebuildBroodToSwarm();
+function swarmCellForBrood(broodIdx) { return broodToSwarm[broodIdx]; }
+
+// Returns spatial phase (0..1) for a BROOD cell relative to a SWARM cell's face
+// phase=0 = at face origin, phase=1 = opposite pole
+// spread controls focus: low spread = tight (only near face), high = full colony
+function spatialPhase(swarmIdx, broodIdx) {
+  const face   = swarmSpatialFace[swarmIdx];
+  const spread = swarmSpatialSpread[swarmIdx];
+  if (spread < 0.001) return 0.0; // no spread = all cells at phase 0
+  const rawPhase = cellFacePhase[face][broodIdx]; // 0..1
+  // Remap: spread=1 → full 0..1 range; spread=0.5 → compressed to near-face half
+  return rawPhase / Math.max(0.001, spread);
+}
+
+function drawCellLabels() {
+  const lw = labelCanvas.width;
+  const lh = labelCanvas.height;
+  labelCtx.clearRect(0, 0, lw, lh);
+  // Labels only when showCellNumbers — clear canvas if neither active
+  if (!showCellNumbers && labelShell >= G.MAX_SHELL) {
+    labelCtx.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+    return;
+  }
+
+  const m = currentRotM;
+
+  // Shell/peel indicator — always show when not at full shell
+  const fs0 = Math.round(9 * devicePixelRatio);
+  labelCtx.font = `${fs0}px monospace`;
+  labelCtx.textAlign = 'center';
+  labelCtx.textBaseline = 'top';
+  if (labelShell < G.MAX_SHELL || showCellNumbers) {
+    labelCtx.fillStyle = showCellNumbers ? 'rgba(210,170,68,0.75)' : 'rgba(180,140,55,0.50)';
+    const hint = showCellNumbers ? `SHELL ${labelShell}  ·  1-4 to switch` : `SHELL ${labelShell}  ·  N=labels  4=full`;
+    labelCtx.fillText(hint, lw * 0.5, fs0 * 0.5);
+  }
+
+  CELLS.forEach((c, i) => {
+    // Only draw labels when N is active
+    if (!showCellNumbers) return;
+
+    // Only show selected shell
+    if (c.shell !== labelShell) return;
+
+    const [nx, ny, nz] = c.normal;
+    const rnz = m[2]*nx + m[6]*ny + m[10]*nz;
+    // Shell 0 (seed cell) always show — it's at origin with fallback normal
+    if (c.shell > 0 && rnz < 0.15) return;
+
+    const sc = projectToScreen(c.world);
+    if (!sc) return;
+    const [sx, sy] = sc;
+    if (sx < 0 || sx > lw || sy < 0 || sy > lh) return;
+
+    const swarmN = broodToSwarm[i];
+    const line1  = String(i);
+    const line2  = 'S' + swarmN;
+
+    const fs  = Math.round(9 * devicePixelRatio);
+    labelCtx.font = `${fs}px monospace`;
+    const tw = Math.max(labelCtx.measureText(line1).width, labelCtx.measureText(line2).width);
+    const ph = fs * 2.6;
+    const pw = tw + fs * 1.4;
+    const px = sx - pw * 0.5;
+    const py = sy - ph * 0.5;
+
+    const alpha = Math.min(1, (rnz - 0.15) / 0.5);
+
+    // Highlight if this BROOD cell is assigned to the selected SWARM cell
+    const isAssigned = selectedSwarmCell >= 0 &&
+      swarmToBrood[selectedSwarmCell] !== null &&
+      swarmToBrood[selectedSwarmCell].includes(i);
+    const isDefault = selectedSwarmCell >= 0 && swarmToBrood[selectedSwarmCell] === null;
+
+    const bgCol = isAssigned ? `rgba(180,120,10,${(0.85*alpha).toFixed(2)})`
+                : isDefault  ? `rgba(60,50,10,${(0.65*alpha).toFixed(2)})`
+                :               `rgba(2,1,10,${(0.72*alpha).toFixed(2)})`;
+    labelCtx.fillStyle = bgCol;
+    labelCtx.fillRect(px, py, pw, ph);
+
+    labelCtx.fillStyle = isAssigned
+      ? `rgba(255,210,80,${(0.98*alpha).toFixed(2)})`
+      : `rgba(210,164,54,${(0.92*alpha).toFixed(2)})`;
+    labelCtx.textAlign = 'center';
+    labelCtx.textBaseline = 'middle';
+    labelCtx.fillText(line1, sx, sy - fs * 0.65);
+
+    labelCtx.fillStyle = isAssigned
+      ? `rgba(220,170,60,${(0.80*alpha).toFixed(2)})`
+      : `rgba(150,114,44,${(0.60*alpha).toFixed(2)})`;
+    labelCtx.fillText(line2, sx, sy + fs * 0.65);
+  });
+}
+
+// Toggle labels with N; 1-4 always control shell peel
+
+// ─── INSPECTOR PANEL ──────────────────────────────────────────────────────────
+let inspectorCell = -1;
+
+function showInspector(ci) {
+  hideOverlay();
+  inspectorCell = ci;
+  inspectorEl.style.display = 'block';
+  const c = CELLS[ci];
+  const m = cellMedia[ci];
+  const swarmIdx = swarmCellForBrood(ci);
+
+  document.getElementById('ins-title').textContent =
+    'cell ' + ci + ' · shell ' + c.shell + (swarmIdx >= 0 ? ' · S' + swarmIdx : '');
+
+  document.getElementById('ins-media').style.display = 'block';
+  document.getElementById('ins-all').style.display  = m.loaded ? 'block' : 'none';
+  document.getElementById('ins-clear').style.display = m.loaded ? 'block' : 'none';
+  const mp = document.getElementById('ins-media-params');
+  mp.style.display = m.loaded ? 'block' : 'none';
+  if (m.loaded) {
+    document.getElementById('ins-alpha').value = m.alpha;
+    document.getElementById('ins-pitch').value = m.pitchOffset;
+    document.getElementById('ins-pitch-val').textContent = m.pitchOffset;
+    document.getElementById('ins-fine').value = m.finetune;
+    document.getElementById('ins-fine-val').textContent = m.finetune;
+    document.getElementById('ins-start').value = m.startT;
+    document.getElementById('ins-end').value = m.endT;
+    document.getElementById('ins-bitdepth').value = m.bitDepth;
+    document.getElementById('ins-bitdepth-val').textContent = m.bitDepth;
+    document.getElementById('ins-srdivide').value = m.srDivide;
+    document.getElementById('ins-srdivide-val').textContent = m.srDivide;
+    document.getElementById('ins-rev').style.color = m.reverse ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+    document.getElementById('ins-ping').style.color = m.pingpong ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+    document.getElementById('ins-gran').textContent = m.granular ? 'gran on' : 'gran off';
+    document.getElementById('ins-gran-params').style.display = m.granular ? 'block' : 'none';
+    document.getElementById('ins-gran-size').value = m.grainSize;
+    document.getElementById('ins-gran-density').value = m.grainDensity;
+    document.getElementById('ins-gran-scatter').value = m.grainScatter;
+    document.getElementById('ins-gran-speed').value = m.grainSpeed;
+    document.getElementById('ins-gran-ghost').value = m.grainGhost||0;
+    const loop = m.video && m.video.loop;
+    document.getElementById('ins-loop').style.color = loop ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+  }
+
+  document.getElementById('ins-osc').style.display = swarmIdx >= 0 ? 'block' : 'none';
+  if (swarmIdx >= 0 && cellOsc[swarmIdx]) {
+    const o = cellOsc[swarmIdx];
+    document.getElementById('ins-osc-toggle').textContent = o.active ? 'osc on' : 'osc off';
+    document.getElementById('ins-osc-toggle').style.color = o.active ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+    document.getElementById('ins-osc-freq').value = o.freq;
+    document.getElementById('ins-osc-freq-val').textContent = o.freq.toFixed(2);
+    document.getElementById('ins-osc-amp').value = o.amp;
+    document.getElementById('ins-osc-phase').value = o.phase||0;
+    document.getElementById('ins-osc-pw').value = o.pw||0.5;
+    document.getElementById('ins-osc-pw-row').style.display = (o.shape==='square'||o.shape==='pulse') ? 'block' : 'none';
+    document.querySelectorAll('#ins-osc-shapes button').forEach(b => {
+      const sel = b.dataset.shape===o.shape;
+      b.style.color = sel ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+      b.style.background = sel ? 'rgba(210,164,54,0.07)' : 'none';
+      b.style.border = sel ? '0.5px solid rgba(210,164,54,0.45)' : '0.5px solid rgba(172,132,50,0.18)';
+    });
+  }
+
+  document.getElementById('ins-lfo').style.display = swarmIdx >= 0 ? 'block' : 'none';
+  if (swarmIdx >= 0 && cellLfo[swarmIdx]) {
+    const l = cellLfo[swarmIdx];
+    document.getElementById('ins-lfo-toggle').textContent = l.active ? 'lfo on' : 'lfo off';
+    document.getElementById('ins-lfo-toggle').style.color = l.active ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+    document.getElementById('ins-lfo-rate').value = l.rate;
+    document.getElementById('ins-lfo-rate-val').textContent = l.rate.toFixed(2);
+    document.getElementById('ins-lfo-depth').value = l.depth;
+    document.getElementById('ins-lfo-face').value = swarmSpatialFace[swarmIdx];
+    document.getElementById('ins-lfo-spread').value = swarmSpatialSpread[swarmIdx];
+    document.getElementById('ins-lfo-spread-val').textContent = swarmSpatialSpread[swarmIdx].toFixed(2);
+    document.querySelectorAll('#ins-lfo-shapes button').forEach(b => {
+      const sel = b.dataset.shape===l.shape;
+      b.style.color = sel ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+      b.style.background = sel ? 'rgba(210,164,54,0.07)' : 'none';
+      b.style.border = sel ? '0.5px solid rgba(210,164,54,0.45)' : '0.5px solid rgba(172,132,50,0.18)';
+    });
+    document.querySelectorAll('#ins-lfo-modes button').forEach(b => {
+      const sel = b.dataset.mode===(l.mode||'both');
+      b.style.color = sel ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+      b.style.background = sel ? 'rgba(210,164,54,0.07)' : 'none';
+      b.style.border = sel ? '0.5px solid rgba(210,164,54,0.45)' : '0.5px solid rgba(172,132,50,0.18)';
+    });
+  }
+
+  document.getElementById('ins-delay').style.display = swarmIdx >= 0 ? 'block' : 'none';
+  if (swarmIdx >= 0 && cellDelay[swarmIdx]) {
+    const d = cellDelay[swarmIdx];
+    document.getElementById('ins-delay-time').value = d.time;
+    document.getElementById('ins-delay-time-val').textContent = Math.round(d.time);
+    document.getElementById('ins-delay-fb').value = d.feedback;
+    document.getElementById('ins-delay-mix').value = d.mix;
+    document.getElementById('ins-delay-ping').textContent = d.pingpong ? 'pingpong on' : 'pingpong off';
+    document.getElementById('ins-delay-ping').style.color = d.pingpong ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+  }
+
+  document.getElementById('ins-reverb').style.display = swarmIdx >= 0 ? 'block' : 'none';
+  if (swarmIdx >= 0 && cellReverb[swarmIdx]) {
+    const r = cellReverb[swarmIdx];
+    document.getElementById('ins-reverb-room').value = r.room;
+    document.getElementById('ins-reverb-damp').value = r.damp;
+    document.getElementById('ins-reverb-wet').value = r.wet;
+  }
+}
+
+function hideInspector() {
+  // panel stays visible — just deselect
+  inspectorCell = -1;
+  document.getElementById('ins-title').textContent = 'no cell selected';
+}
+
+// Media listeners
+document.getElementById('ins-load').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  activeCell = inspectorCell;
+  document.getElementById('ins-file').click();
+});
+document.getElementById('ins-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f || inspectorCell < 0) return;
+  loadMediaForCell(inspectorCell, f, false);
+  setTimeout(() => showInspector(inspectorCell), 200);
+});
+document.getElementById('ins-all').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell];
+  CELLS.forEach((_,ci) => {
+    if (ci === inspectorCell) return;
+    const tm = cellMedia[ci];
+    tm.video=m.video; tm.image=m.image; tm.loaded=true;
+    tm.alpha=m.alpha; tm.level=m.level||1;
+    tm.startT=m.startT; tm.endT=m.endT;
+    tm.reverse=m.reverse; tm.pingpong=m.pingpong;
+    tm.finetune=m.finetune; tm.pitchOffset=m.pitchOffset;
+    tm.bitDepth=m.bitDepth; tm.srDivide=m.srDivide;
+    tm.granular=m.granular; tm.grainSize=m.grainSize;
+    tm.grainDensity=m.grainDensity; tm.grainScatter=m.grainScatter;
+    tm.grainSpeed=m.grainSpeed; tm.grainGhost=m.grainGhost||0;
+    imageUploaded.delete(ci);
+  });
+  anyMediaLoaded = true;
+});
+document.getElementById('ins-clear').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell];
+  if (m.video) { m.video.pause(); try{URL.revokeObjectURL(m.video.src);}catch(e){} }
+  m.image=null; m.video=null; m.loaded=false;
+  imageUploaded.delete(inspectorCell);
+  anyMediaLoaded = cellMedia.some(m => m.loaded);
+  showInspector(inspectorCell);
+});
+document.getElementById('ins-alpha').addEventListener('input', function() {
+  if (inspectorCell >= 0) cellMedia[inspectorCell].alpha = parseFloat(this.value);
+});
+document.getElementById('ins-rev').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell]; m.reverse = !m.reverse;
+  document.getElementById('ins-rev').style.color = m.reverse ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+});
+document.getElementById('ins-loop').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell];
+  if (m.video) m.video.loop = !m.video.loop;
+  document.getElementById('ins-loop').style.color = (m.video&&m.video.loop) ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+});
+document.getElementById('ins-ping').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell]; m.pingpong = !m.pingpong;
+  document.getElementById('ins-ping').style.color = m.pingpong ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+});
+document.getElementById('ins-pitch').addEventListener('input', function() {
+  if (inspectorCell >= 0) { cellMedia[inspectorCell].pitchOffset = parseInt(this.value); document.getElementById('ins-pitch-val').textContent = this.value; }
+});
+document.getElementById('ins-fine').addEventListener('input', function() {
+  if (inspectorCell >= 0) { cellMedia[inspectorCell].finetune = parseFloat(this.value); document.getElementById('ins-fine-val').textContent = this.value; }
+});
+document.getElementById('ins-start').addEventListener('input', function() {
+  if (inspectorCell >= 0) cellMedia[inspectorCell].startT = Math.min(parseFloat(this.value), cellMedia[inspectorCell].endT - 0.01);
+});
+document.getElementById('ins-end').addEventListener('input', function() {
+  if (inspectorCell >= 0) cellMedia[inspectorCell].endT = Math.max(parseFloat(this.value), cellMedia[inspectorCell].startT + 0.01);
+});
+document.getElementById('ins-bitdepth').addEventListener('input', function() {
+  if (inspectorCell >= 0) { cellMedia[inspectorCell].bitDepth = parseInt(this.value); document.getElementById('ins-bitdepth-val').textContent = this.value; }
+});
+document.getElementById('ins-srdivide').addEventListener('input', function() {
+  if (inspectorCell >= 0) { cellMedia[inspectorCell].srDivide = parseInt(this.value); document.getElementById('ins-srdivide-val').textContent = this.value; }
+});
+document.getElementById('ins-gran').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const m = cellMedia[inspectorCell]; m.granular = !m.granular;
+  document.getElementById('ins-gran').textContent = m.granular ? 'gran on' : 'gran off';
+  document.getElementById('ins-gran-params').style.display = m.granular ? 'block' : 'none';
+});
+['size','density','scatter','speed','ghost'].forEach(p => {
+  document.getElementById('ins-gran-'+p).addEventListener('input', function() {
+    if (inspectorCell < 0) return;
+    const key = {size:'grainSize',density:'grainDensity',scatter:'grainScatter',speed:'grainSpeed',ghost:'grainGhost'}[p];
+    cellMedia[inspectorCell][key] = parseFloat(this.value);
+  });
+});
+
+// OSC listeners
+document.getElementById('ins-osc-shapes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].shape = b.dataset.shape;
+  showInspector(inspectorCell);
+});
+document.getElementById('ins-osc-toggle').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].active = !cellOsc[s].active; showInspector(inspectorCell);
+});
+document.getElementById('ins-osc-freq').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].freq = parseFloat(this.value);
+  document.getElementById('ins-osc-freq-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('ins-osc-amp').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].amp = parseFloat(this.value);
+});
+document.getElementById('ins-osc-phase').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].phase = parseFloat(this.value);
+});
+document.getElementById('ins-osc-pw').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellOsc[s].pw = parseFloat(this.value);
+});
+
+// LFO listeners
+document.getElementById('ins-lfo-shapes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellLfo[s].shape = b.dataset.shape; showInspector(inspectorCell);
+});
+document.getElementById('ins-lfo-modes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellLfo[s].mode = b.dataset.mode; showInspector(inspectorCell);
+});
+document.getElementById('ins-lfo-toggle').addEventListener('click', () => {
+  if (inspectorCell < 0) return;
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellLfo[s].active = !cellLfo[s].active; showInspector(inspectorCell);
+});
+document.getElementById('ins-lfo-rate').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellLfo[s].rate = parseFloat(this.value);
+  document.getElementById('ins-lfo-rate-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('ins-lfo-depth').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellLfo[s].depth = parseFloat(this.value);
+});
+document.getElementById('ins-lfo-face').addEventListener('change', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  swarmSpatialFace[s] = parseInt(this.value);
+});
+document.getElementById('ins-lfo-spread').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  swarmSpatialSpread[s] = parseFloat(this.value);
+  document.getElementById('ins-lfo-spread-val').textContent = parseFloat(this.value).toFixed(2);
+});
+
+// Delay listeners
+document.getElementById('ins-delay-time').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellDelay[s].time = parseFloat(this.value); cellDelay[s].active = true;
+  document.getElementById('ins-delay-time-val').textContent = Math.round(this.value);
+});
+document.getElementById('ins-delay-fb').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellDelay[s].feedback = parseFloat(this.value);
+});
+document.getElementById('ins-delay-mix').addEventListener('input', function() {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellDelay[s].mix = parseFloat(this.value);
+  cellDelay[s].active = parseFloat(this.value) > 0.001;
+});
+document.getElementById('ins-delay-ping').addEventListener('click', () => {
+  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+  cellDelay[s].pingpong = !cellDelay[s].pingpong; showInspector(inspectorCell);
+});
+
+// Reverb listeners
+['room','damp','wet'].forEach(p => {
+  document.getElementById('ins-reverb-'+p).addEventListener('input', function() {
+    const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
+    cellReverb[s][p] = parseFloat(this.value);
+    cellReverb[s].active = cellReverb[s].wet > 0.001;
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'n' || e.key === 'N') {
+    showCellNumbers = !showCellNumbers;
+    if (!showCellNumbers) {
+      labelCtx.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+      selectedSwarmCell = -1;
+      routingPanel.style.display = 'none';
+    } else {
+      routingPanel.style.display = 'block';
+      refreshRoutingPanel();
+    }
+  }
+  // 1-4 always control shell peel — works with or without label overlay
+  if (['1','2','3','4'].includes(e.key)) {
+    labelShell = parseInt(e.key) - 1;
+  }
+});
+
 frame();
 
 }catch(e){fatal('Init: '+(e&&e.message||String(e))+'\n'+(e&&e.stack||''));}

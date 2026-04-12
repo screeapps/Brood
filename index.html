@@ -1355,6 +1355,26 @@ const cellFacePhase = FACE_DIRS.map(fd => {
   });
 });
 
+// BROOD-internal cell types (independent of SWARM)
+// 0=empty, 1=osc, 2=lfo, 3=delay, 4=reverb, 5=media
+const BROOD_TYPE_EMPTY=0, BROOD_TYPE_OSC=1, BROOD_TYPE_LFO=2,
+      BROOD_TYPE_DELAY=3, BROOD_TYPE_REVERB=4, BROOD_TYPE_MEDIA=5;
+const broodCellType = new Int32Array(CELLS.length).fill(0);
+
+// Per-BROOD-cell module state (for internally assigned cells)
+const broodCellOsc = Array.from({length: CELLS.length}, () => ({
+  active:false, freq:1.0, shape:'sine', amp:1.0, phase:0, pw:0.5, _phase:0
+}));
+const broodCellLfo = Array.from({length: CELLS.length}, () => ({
+  active:false, rate:1.0, shape:'sine', depth:0.5, mode:'both', _phase:0
+}));
+const broodCellDelay = Array.from({length: CELLS.length}, () => ({
+  active:false, time:250, feedback:0.3, mix:0.5, pingpong:false
+}));
+const broodCellReverb = Array.from({length: CELLS.length}, () => ({
+  active:false, room:0.55, damp:0.4, wet:0.55
+}));
+
 const cellDelay = Array.from({length: SWARM_CELLS}, () => ({
   active:false, time:250, feedback:0.3, mix:0.5, pingpong:false,
 }));
@@ -2229,7 +2249,15 @@ const inspectorEl = document.createElement('div');
 inspectorEl.id = 'inspector';
 inspectorEl.style.cssText = 'display:block;position:absolute;top:50px;right:22px;z-index:50;background:rgba(3,2,10,0.96);border:0.5px solid rgba(180,140,50,0.35);border-radius:10px;padding:16px 18px;pointer-events:all;width:200px;max-height:90vh;overflow-y:auto';
 inspectorEl.innerHTML = `
-  <div id="ins-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:10px;font-family:monospace">no cell selected</div>
+  <div id="ins-title" style="font-size:8px;letter-spacing:0.2em;color:rgba(172,132,50,0.5);text-transform:uppercase;margin-bottom:8px;font-family:monospace">no cell selected</div>
+  <div id="ins-types" style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px">
+    <button data-btype="0" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">empty</button>
+    <button data-btype="1" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">osc</button>
+    <button data-btype="2" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">lfo</button>
+    <button data-btype="3" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">delay</button>
+    <button data-btype="4" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">reverb</button>
+    <button data-btype="5" style="font:400 7px monospace;padding:3px 5px;border-radius:2px;cursor:pointer;text-transform:uppercase;border:0.5px solid rgba(172,132,50,0.18);background:none;color:rgba(172,132,50,0.5)">media</button>
+  </div>
 
   <!-- MEDIA SECTION -->
   <div id="ins-media" style="display:none">
@@ -3105,10 +3133,42 @@ function frame(){
     lfoVal[s] = lfoWave(cellLfo[s], dt);
   }
 
+  // ── BROOD-INTERNAL CELL PROCESSING ─────────────────────────────────────────
+  // OSC cells → drive cellEnergies directly
+  for(let i=0;i<CELLS.length;i++){
+    if(broodCellType[i]===BROOD_TYPE_OSC && broodCellOsc[i].active){
+      const o=broodCellOsc[i];
+      o._phase=(o._phase+o.freq*dt)%1.0;
+      const v=oscWave(o,dt)*o.amp;
+      if(cellActive[i]) cellEnergies[i]=Math.min(1,Math.max(cellEnergies[i],v));
+    }
+  }
+  // LFO cells → contribute to broodLfoPush/broodLfoColor
+  // (handled below in spatial LFO section — broodCellLfo feeds same arrays)
+  // Delay cells → boost _oscTrail
+  for(let i=0;i<CELLS.length;i++){
+    if(broodCellType[i]===BROOD_TYPE_DELAY && broodCellDelay[i].active){
+      const d=broodCellDelay[i];
+      if(d.mix>0.001){ const tN=Math.sqrt(d.time/2000); _oscTrail=Math.max(_oscTrail,Math.min(0.97,0.5+tN*0.45+d.feedback*0.08)); }
+    }
+    if(broodCellType[i]===BROOD_TYPE_REVERB && broodCellReverb[i].active){
+      _oscEcho=Math.max(_oscEcho,broodCellReverb[i].wet);
+    }
+  }
+
   // Per-BROOD-cell spatial LFO values — accumulated from all active LFO SWARM cells
   // Each LFO cell can have a face/spread that creates a travelling wave across the colony
   const broodLfoPush  = new Float32Array(CELLS.length);
   const broodLfoColor = new Float32Array(CELLS.length);
+  // Also include brood-local LFO cells
+  for(let i=0;i<CELLS.length;i++){
+    if(broodCellType[i]!==BROOD_TYPE_LFO||!broodCellLfo[i].active) continue;
+    const lfo=broodCellLfo[i];
+    const lv=lfoWave(lfo,dt);
+    const mode=lfo.mode||'both';
+    if(mode!=='color') broodLfoPush[i]+=Math.max(0,lv);
+    if(mode!=='push')  broodLfoColor[i]+=lv;
+  }
   for(let s=0;s<SWARM_CELLS;s++){
     if(!cellLfo[s].active) continue;
     const lfo    = cellLfo[s];
@@ -3416,11 +3476,32 @@ function showInspector(ci) {
   const m = cellMedia[ci];
   const swarmIdx = swarmCellForBrood(ci);
 
+  const btype = broodCellType[ci];
+
   document.getElementById('ins-title').textContent =
     'cell ' + ci + ' · shell ' + c.shell + (swarmIdx >= 0 ? ' · S' + swarmIdx : '');
 
-  document.getElementById('ins-media').style.display = 'block';
-  document.getElementById('ins-all').style.display  = m.loaded ? 'block' : 'none';
+  // Highlight active type button
+  document.querySelectorAll('#ins-types button').forEach(b => {
+    const sel = parseInt(b.dataset.btype) === btype;
+    b.style.color = sel ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
+    b.style.background = sel ? 'rgba(210,164,54,0.07)' : 'none';
+    b.style.border = sel ? '0.5px solid rgba(210,164,54,0.45)' : '0.5px solid rgba(172,132,50,0.18)';
+  });
+
+  const showMedia  = btype === BROOD_TYPE_EMPTY || btype === BROOD_TYPE_MEDIA;
+  const showOsc    = btype === BROOD_TYPE_OSC;
+  const showLfo    = btype === BROOD_TYPE_LFO;
+  const showDelay  = btype === BROOD_TYPE_DELAY;
+  const showReverb = btype === BROOD_TYPE_REVERB;
+
+  document.getElementById('ins-media').style.display  = showMedia  ? 'block' : 'none';
+  document.getElementById('ins-osc').style.display    = showOsc    ? 'block' : 'none';
+  document.getElementById('ins-lfo').style.display    = showLfo    ? 'block' : 'none';
+  document.getElementById('ins-delay').style.display  = showDelay  ? 'block' : 'none';
+  document.getElementById('ins-reverb').style.display = showReverb ? 'block' : 'none';
+
+  document.getElementById('ins-all').style.display   = m.loaded ? 'block' : 'none';
   document.getElementById('ins-clear').style.display = m.loaded ? 'block' : 'none';
   const mp = document.getElementById('ins-media-params');
   mp.style.display = m.loaded ? 'block' : 'none';
@@ -3449,9 +3530,8 @@ function showInspector(ci) {
     document.getElementById('ins-loop').style.color = loop ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
   }
 
-  document.getElementById('ins-osc').style.display = swarmIdx >= 0 ? 'block' : 'none';
-  if (swarmIdx >= 0 && cellOsc[swarmIdx]) {
-    const o = cellOsc[swarmIdx];
+  if (showOsc) {
+    const o = broodCellOsc[ci];
     document.getElementById('ins-osc-toggle').textContent = o.active ? 'osc on' : 'osc off';
     document.getElementById('ins-osc-toggle').style.color = o.active ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
     document.getElementById('ins-osc-freq').value = o.freq;
@@ -3468,9 +3548,8 @@ function showInspector(ci) {
     });
   }
 
-  document.getElementById('ins-lfo').style.display = swarmIdx >= 0 ? 'block' : 'none';
-  if (swarmIdx >= 0 && cellLfo[swarmIdx]) {
-    const l = cellLfo[swarmIdx];
+  if (showLfo) {
+    const l = broodCellLfo[ci];
     document.getElementById('ins-lfo-toggle').textContent = l.active ? 'lfo on' : 'lfo off';
     document.getElementById('ins-lfo-toggle').style.color = l.active ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
     document.getElementById('ins-lfo-rate').value = l.rate;
@@ -3493,9 +3572,8 @@ function showInspector(ci) {
     });
   }
 
-  document.getElementById('ins-delay').style.display = swarmIdx >= 0 ? 'block' : 'none';
-  if (swarmIdx >= 0 && cellDelay[swarmIdx]) {
-    const d = cellDelay[swarmIdx];
+  if (showDelay) {
+    const d = broodCellDelay[ci];
     document.getElementById('ins-delay-time').value = d.time;
     document.getElementById('ins-delay-time-val').textContent = Math.round(d.time);
     document.getElementById('ins-delay-fb').value = d.feedback;
@@ -3504,9 +3582,8 @@ function showInspector(ci) {
     document.getElementById('ins-delay-ping').style.color = d.pingpong ? 'rgba(210,164,54,0.9)' : 'rgba(172,132,50,0.5)';
   }
 
-  document.getElementById('ins-reverb').style.display = swarmIdx >= 0 ? 'block' : 'none';
-  if (swarmIdx >= 0 && cellReverb[swarmIdx]) {
-    const r = cellReverb[swarmIdx];
+  if (showReverb) {
+    const r = broodCellReverb[ci];
     document.getElementById('ins-reverb-room').value = r.room;
     document.getElementById('ins-reverb-damp').value = r.damp;
     document.getElementById('ins-reverb-wet').value = r.wet;
@@ -3518,6 +3595,20 @@ function hideInspector() {
   inspectorCell = -1;
   document.getElementById('ins-title').textContent = 'no cell selected';
 }
+
+// Type selector listener
+document.getElementById('ins-types').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || inspectorCell < 0) return;
+  broodCellType[inspectorCell] = parseInt(b.dataset.btype);
+  // Activate module state when selecting a type
+  const ci = inspectorCell;
+  if (broodCellType[ci] === BROOD_TYPE_OSC)    broodCellOsc[ci].active    = true;
+  if (broodCellType[ci] === BROOD_TYPE_LFO)    broodCellLfo[ci].active    = true;
+  if (broodCellType[ci] === BROOD_TYPE_DELAY)  broodCellDelay[ci].active  = true;
+  if (broodCellType[ci] === BROOD_TYPE_REVERB) broodCellReverb[ci].active = true;
+  showInspector(ci);
+});
 
 // Media listeners
 document.getElementById('ins-load').addEventListener('click', () => {
@@ -3612,94 +3703,76 @@ document.getElementById('ins-gran').addEventListener('click', () => {
 // OSC listeners
 document.getElementById('ins-osc-shapes').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].shape = b.dataset.shape;
+  broodCellOsc[inspectorCell].shape = b.dataset.shape;
   showInspector(inspectorCell);
 });
 document.getElementById('ins-osc-toggle').addEventListener('click', () => {
   if (inspectorCell < 0) return;
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].active = !cellOsc[s].active; showInspector(inspectorCell);
+  broodCellOsc[inspectorCell].active = !broodCellOsc[inspectorCell].active; showInspector(inspectorCell);
 });
 document.getElementById('ins-osc-freq').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].freq = parseFloat(this.value);
+  broodCellOsc[inspectorCell].freq = parseFloat(this.value);
   document.getElementById('ins-osc-freq-val').textContent = parseFloat(this.value).toFixed(2);
 });
 document.getElementById('ins-osc-amp').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].amp = parseFloat(this.value);
+  broodCellOsc[inspectorCell].amp = parseFloat(this.value);
 });
 document.getElementById('ins-osc-phase').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].phase = parseFloat(this.value);
+  broodCellOsc[inspectorCell].phase = parseFloat(this.value);
 });
 document.getElementById('ins-osc-pw').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellOsc[s].pw = parseFloat(this.value);
+  broodCellOsc[inspectorCell].pw = parseFloat(this.value);
 });
 
 // LFO listeners
 document.getElementById('ins-lfo-shapes').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellLfo[s].shape = b.dataset.shape; showInspector(inspectorCell);
+  broodCellLfo[inspectorCell].shape = b.dataset.shape; showInspector(inspectorCell);
 });
 document.getElementById('ins-lfo-modes').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || inspectorCell < 0) return;
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellLfo[s].mode = b.dataset.mode; showInspector(inspectorCell);
+  broodCellLfo[inspectorCell].mode = b.dataset.mode; showInspector(inspectorCell);
 });
 document.getElementById('ins-lfo-toggle').addEventListener('click', () => {
   if (inspectorCell < 0) return;
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellLfo[s].active = !cellLfo[s].active; showInspector(inspectorCell);
+  broodCellLfo[inspectorCell].active = !broodCellLfo[inspectorCell].active; showInspector(inspectorCell);
 });
 document.getElementById('ins-lfo-rate').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellLfo[s].rate = parseFloat(this.value);
+  broodCellLfo[inspectorCell].rate = parseFloat(this.value);
   document.getElementById('ins-lfo-rate-val').textContent = parseFloat(this.value).toFixed(2);
 });
 document.getElementById('ins-lfo-depth').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellLfo[s].depth = parseFloat(this.value);
+  broodCellLfo[inspectorCell].depth = parseFloat(this.value);
 });
 document.getElementById('ins-lfo-face').addEventListener('change', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  swarmSpatialFace[s] = parseInt(this.value);
+  if(swarmCellForBrood(inspectorCell)>=0) swarmSpatialFace[swarmCellForBrood(inspectorCell)] = parseInt(this.value);
 });
 document.getElementById('ins-lfo-spread').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  swarmSpatialSpread[s] = parseFloat(this.value);
+  if(swarmCellForBrood(inspectorCell)>=0) swarmSpatialSpread[swarmCellForBrood(inspectorCell)] = parseFloat(this.value);
   document.getElementById('ins-lfo-spread-val').textContent = parseFloat(this.value).toFixed(2);
 });
 
 // Delay listeners
 document.getElementById('ins-delay-time').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellDelay[s].time = parseFloat(this.value); cellDelay[s].active = true;
+  broodCellDelay[inspectorCell].time = parseFloat(this.value); broodCellDelay[inspectorCell].active = true;
   document.getElementById('ins-delay-time-val').textContent = Math.round(this.value);
 });
 document.getElementById('ins-delay-fb').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellDelay[s].feedback = parseFloat(this.value);
+  broodCellDelay[inspectorCell].feedback = parseFloat(this.value);
 });
 document.getElementById('ins-delay-mix').addEventListener('input', function() {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellDelay[s].mix = parseFloat(this.value);
-  cellDelay[s].active = parseFloat(this.value) > 0.001;
+  broodCellDelay[inspectorCell].mix = parseFloat(this.value);
+  broodCellDelay[inspectorCell].active = parseFloat(this.value) > 0.001;
 });
 document.getElementById('ins-delay-ping').addEventListener('click', () => {
-  const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-  cellDelay[s].pingpong = !cellDelay[s].pingpong; showInspector(inspectorCell);
+  broodCellDelay[inspectorCell].pingpong = !broodCellDelay[inspectorCell].pingpong; showInspector(inspectorCell);
 });
 
 // Reverb listeners
 ['room','damp','wet'].forEach(p => {
   document.getElementById('ins-reverb-'+p).addEventListener('input', function() {
-    const s = swarmCellForBrood(inspectorCell); if (s < 0) return;
-    cellReverb[s][p] = parseFloat(this.value);
-    cellReverb[s].active = cellReverb[s].wet > 0.001;
+    broodCellReverb[inspectorCell][p] = parseFloat(this.value);
+    broodCellReverb[inspectorCell].active = broodCellReverb[inspectorCell].wet > 0.001;
   });
 });
 

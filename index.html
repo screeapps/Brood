@@ -107,6 +107,7 @@ select.preset-sel{font:400 8px monospace;letter-spacing:0.08em;background:rgba(3
       <span style="font:400 8px monospace;letter-spacing:0.14em;text-transform:uppercase;color:rgba(172,132,50,0.55)">cam spd</span>
       <input type="range" id="s-camspeed" min="0" max="1" step="0.01" value="0.5" style="width:72px;accent-color:rgba(210,164,54,0.7)">
       <span id="v-camspeed" style="font:400 8px monospace;color:rgba(172,132,50,0.55);min-width:22px">0.50</span>
+      <button class="btn sml" id="btn-routing">routing</button>
       <button class="btn rec" id="btn-rec">record</button>
     </div>
   </div>
@@ -2951,6 +2952,11 @@ const m4={
 
 // ─── RECORD ──────────────────────────────────────────────────────────────────
 let recorder=null,recChunks=[];
+document.getElementById('btn-routing').addEventListener('click', () => {
+  showCellNumbers = !showCellNumbers;
+  document.getElementById('btn-routing').classList.toggle('active', showCellNumbers);
+});
+
 document.getElementById('btn-rec').addEventListener('click',()=>{
   const btn=document.getElementById('btn-rec'),ind=document.getElementById('rec-indicator');
   if(!recorder||recorder.state==='inactive'){

@@ -3515,7 +3515,7 @@ function drawCellLabels() {
     const W2=lw/2, H2=lh/2;
     // Project 3D cell centre to screen
     function projectCell(ci){
-      const p=CELLS[ci].pos;
+      const p=CELLS[ci].world;
       const m=currentRotM;
       // Apply rotation
       const x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2];
